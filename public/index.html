@@ -2,338 +2,415 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <title>CF: Italy 3D Online (4vs4)</title>
+  <title>CS:GO Italy 3D • 4vs4 Panorama</title>
   <style>
     * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
-    body { overflow: hidden; font-family: 'Segoe UI', Tahoma, sans-serif; background: #0c0e14; color: #fff; }
+    body { overflow: hidden; font-family: 'Segoe UI', Roboto, Arial, sans-serif; background: #0a0d12; color: #fff; }
     canvas { display: block; width: 100vw; height: 100vh; }
 
-    /* LOBBY ĐẸP PHONG CÁCH CS / CF */
+    /* ================= LOBBY PANORAMA CS:GO ================= */
     #lobby {
       position: fixed; inset: 0; z-index: 60;
-      background: radial-gradient(circle at top, rgba(65, 38, 18, 0.94), rgba(10, 12, 18, 0.98));
-      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(120deg, rgba(10, 14, 22, 0.84) 0%, rgba(15, 22, 34, 0.58) 55%, rgba(10, 14, 22, 0.88) 100%);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
     }
-    .lobby-card {
-      background: linear-gradient(160deg, rgba(28, 32, 42, 0.96), rgba(16, 18, 24, 0.98));
-      border: 1px solid rgba(245, 176, 65, 0.4);
-      border-radius: 14px;
-      padding: 28px;
-      width: 460px; max-width: 94vw;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.85);
+    .panorama-container {
+      display: grid; grid-template-columns: 420px 380px; gap: 18px;
+      max-width: 96vw; align-items: stretch;
     }
-    .lobby-card h1 {
-      text-align: center; font-size: 28px; font-weight: 900; letter-spacing: 1.5px;
-      background: linear-gradient(90deg, #f39c12, #f7dc6f, #e67e22);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 4px;
-    }
-    .lobby-sub { text-align: center; color: #9aa5b1; font-size: 13px; margin-bottom: 20px; }
+    @media (max-width: 850px) { .panorama-container { grid-template-columns: 1fr; max-height: 92vh; overflow-y: auto; } }
 
-    .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 12px; color: #cbd2d9; margin-bottom: 5px; font-weight: 700; text-transform: uppercase; }
-    .field input {
-      width: 100%; padding: 11px 14px; border-radius: 8px; border: 1.5px solid #323f4b;
-      background: #12151c; color: #fff; font-size: 15px; outline: none; transition: border-color 0.2s;
+    .p-panel {
+      background: rgba(16, 20, 28, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 3px solid #f5b041;
+      border-radius: 6px; padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+      backdrop-filter: blur(12px);
     }
-    .field input:focus { border-color: #f39c12; }
+    .p-title {
+      font-size: 24px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase;
+      color: #fff; margin-bottom: 2px;
+    }
+    .p-title span { color: #f5b041; }
+    .p-sub { font-size: 12px; color: #8b9bb4; margin-bottom: 18px; letter-spacing: 0.5px; }
 
-    .team-btns { display: flex; gap: 12px; margin: 16px 0; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 11px; color: #9fb3c8; margin-bottom: 5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+    .field input, .field select {
+      width: 100%; padding: 10px 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(10, 12, 18, 0.85); color: #fff; font-size: 14px; outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: #f5b041; }
+
+    .team-btns { display: flex; gap: 10px; margin: 16px 0 12px; }
     .btn-team {
-      flex: 1; padding: 15px 10px; border: 2px solid transparent; border-radius: 10px;
-      cursor: pointer; font-weight: 800; font-size: 15px; color: #fff; text-align: center;
-      transition: transform 0.15s, box-shadow 0.2s;
+      flex: 1; padding: 14px 8px; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px;
+      cursor: pointer; font-weight: 800; font-size: 14px; color: #fff; text-align: center;
+      text-transform: uppercase; letter-spacing: 0.6px; transition: all 0.15s;
     }
-    .btn-team:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
-    .btn-ct { background: linear-gradient(135deg, #154360, #2471a3); border-color: #5dade2; }
-    .btn-t { background: linear-gradient(135deg, #78281f, #d35400); border-color: #f5b041; }
-    .btn-team small { display: block; font-size: 12px; font-weight: 500; margin-top: 4px; opacity: 0.9; }
+    .btn-team:hover { transform: translateY(-2px); filter: brightness(1.15); }
+    .btn-ct { background: linear-gradient(135deg, #1b4f72, #2e86c1); border-bottom: 3px solid #85c1e9; }
+    .btn-t { background: linear-gradient(135deg, #7e5109, #d68910); border-bottom: 3px solid #f9e79f; }
+    .btn-team small { display: block; font-size: 11px; font-weight: 500; margin-top: 4px; opacity: 0.85; text-transform: none; }
+
+    .skin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .skin-box {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+      padding: 8px; border-radius: 4px;
+    }
+    .skin-box label { display: block; font-size: 11px; color: #f5b041; font-weight: 700; margin-bottom: 4px; }
+    .skin-box select {
+      width: 100%; padding: 6px; font-size: 12px; border-radius: 3px;
+      background: #0d1016; color: #fff; border: 1px solid #333e4e; outline: none;
+    }
 
     .controls-guide {
-      background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px;
-      font-size: 12px; color: #b0bec5; line-height: 1.7; border-left: 3px solid #f39c12;
+      margin-top: 12px; background: rgba(0,0,0,0.35); padding: 10px 12px; border-radius: 4px;
+      font-size: 11.5px; color: #b0bec5; line-height: 1.65; border-left: 2px solid #5dade2;
     }
 
-    /* HUD TRONG TRẬN */
+    /* ================= HUD PANORAMA ================= */
     #hud { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 
-    /* RADAR / MINIMAP GÓC TRÊN TRÁI */
+    /* RADAR CS:GO */
     #radarWrap {
       position: fixed; top: 14px; left: 14px;
-      width: 148px; height: 160px;
-      background: rgba(12, 16, 22, 0.78);
-      border: 2px solid rgba(245, 176, 65, 0.55);
-      border-radius: 10px;
-      overflow: hidden;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+      width: 154px; height: 168px;
+      background: rgba(10, 14, 20, 0.78);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: 6px; overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.55);
     }
     #radarCanvas { width: 100%; height: 100%; display: block; }
     .radar-label {
-      position: absolute; bottom: 2px; left: 0; right: 0; text-align: center;
-      font-size: 10px; font-weight: 700; color: #f5b041; text-shadow: 0 1px 2px #000;
+      position: absolute; top: 4px; left: 6px;
+      font-size: 9px; font-weight: 800; color: rgba(255,255,255,0.75); letter-spacing: 1px;
     }
 
-    /* TÂM NGẮM */
-    #crosshair {
-      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      width: 24px; height: 24px;
-    }
-    .ch-line { position: absolute; background: #00ff66; box-shadow: 0 0 2px #000; }
-    .ch-top { width: 2px; height: 7px; left: 11px; top: 0; }
-    .ch-bot { width: 2px; height: 7px; left: 11px; bottom: 0; }
-    .ch-left { height: 2px; width: 7px; top: 11px; left: 0; }
-    .ch-right { height: 2px; width: 7px; top: 11px; right: 0; }
-    .hitmarker .ch-line { background: #ff2222 !important; transform: scale(1.2); }
+    /* TÂM NGẮM CHUẨN CS:GO */
+    #crosshair { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 22px; height: 22px; }
+    .ch-line { position: absolute; background: #00ff88; box-shadow: 0 0 2px rgba(0,0,0,0.9); transition: transform 0.05s; }
+    .ch-top { width: 2px; height: 6px; left: 10px; top: 1px; }
+    .ch-bot { width: 2px; height: 6px; left: 10px; bottom: 1px; }
+    .ch-left { height: 2px; width: 6px; top: 10px; left: 1px; }
+    .ch-right { height: 2px; width: 6px; top: 10px; right: 1px; }
+    .hitmarker .ch-line { background: #ff2a2a !important; }
 
-    /* ỐNG NGẮM SNIPER AWP */
+    /* ỐNG NGẮM AWP */
     #sniperScope {
       display: none; position: fixed; inset: 0; z-index: 9;
-      background: radial-gradient(circle at center, transparent 28%, rgba(0,0,0,0.98) 32%);
+      background: radial-gradient(circle at center, transparent 27%, rgba(0,0,0,0.99) 31%);
     }
-    .scope-h { position: absolute; top: 50%; left: 0; right: 0; height: 1.5px; background: rgba(0,0,0,0.9); }
-    .scope-v { position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; background: rgba(0,0,0,0.9); }
-    .scope-dot { position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; background: #ff2222; border-radius: 50%; transform: translate(-50%, -50%); }
+    .scope-h { position: absolute; top: 50%; left: 0; right: 0; height: 1.5px; background: rgba(0,0,0,0.92); }
+    .scope-v { position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; background: rgba(0,0,0,0.92); }
+    .scope-dot { position: absolute; top: 50%; left: 50%; width: 5px; height: 5px; background: #ff1e1e; border-radius: 50%; transform: translate(-50%, -50%); }
 
-    /* BẢNG ĐIỂM TRÊN CÙNG */
+    /* THANH TỶ SỐ TRÊN CÙNG KIỂU CS:GO */
     #topScore {
       position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
-      display: flex; align-items: center; gap: 12px;
-      background: linear-gradient(180deg, rgba(20, 24, 32, 0.88), rgba(10, 12, 18, 0.88));
-      padding: 7px 20px; border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.18); font-weight: 800;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+      display: flex; align-items: center;
+      background: rgba(12, 16, 24, 0.78); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.16); border-radius: 4px;
+      overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,0.5);
     }
-    .sc-ct { color: #5dade2; font-size: 21px; }
-    .sc-t { color: #f5b041; font-size: 21px; }
-    .sc-time { color: #fff; font-size: 16px; padding: 0 12px; border-left: 1px solid #444; border-right: 1px solid #444; }
+    .sc-team { padding: 6px 16px; font-size: 20px; font-weight: 900; min-width: 70px; text-align: center; }
+    .sc-ct { background: rgba(41, 128, 185, 0.35); color: #85c1e9; border-bottom: 2px solid #5dade2; }
+    .sc-t { background: rgba(211, 84, 0, 0.35); color: #f8c471; border-bottom: 2px solid #f5b041; }
+    .sc-time { padding: 6px 16px; font-size: 16px; font-weight: 800; letter-spacing: 1px; color: #fff; }
 
-    /* THÔNG BÁO MULTI-KILL KIỂU CF */
+    /* MULTI-KILL BANNER */
     #killBanner {
-      display: none; position: fixed; top: 74px; left: 50%; transform: translateX(-50%);
-      padding: 8px 24px; border-radius: 30px;
-      background: linear-gradient(90deg, rgba(192, 57, 43, 0.9), rgba(243, 156, 18, 0.9));
-      font-size: 20px; font-weight: 900; letter-spacing: 2px;
-      text-shadow: 0 2px 6px #000; box-shadow: 0 0 24px rgba(243, 156, 18, 0.7);
-      animation: popKill 0.3s ease;
+      display: none; position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+      padding: 7px 26px; border-radius: 3px;
+      background: linear-gradient(90deg, transparent, rgba(192, 57, 43, 0.92) 20%, rgba(243, 156, 18, 0.92) 80%, transparent);
+      font-size: 20px; font-weight: 900; letter-spacing: 3px; text-shadow: 0 2px 6px #000;
+      animation: popKill 0.25s ease;
     }
-    @keyframes popKill { 0% { transform: translateX(-50%) scale(0.6); } 100% { transform: translateX(-50%) scale(1); } }
+    @keyframes popKill { 0% { transform: translateX(-50%) scale(0.7); opacity: 0; } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
 
-    /* KILL FEED */
-    #killFeed {
-      position: fixed; top: 14px; right: 14px;
-      display: flex; flex-direction: column; align-items: flex-end; gap: 5px;
-    }
+    /* KILL FEED CS:GO */
+    #killFeed { position: fixed; top: 14px; right: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
     .kf-item {
-      background: rgba(12, 16, 22, 0.78); padding: 5px 10px; border-radius: 5px;
-      font-size: 12px; border-right: 3px solid #f5b041;
+      background: rgba(12, 16, 24, 0.78); backdrop-filter: blur(6px);
+      padding: 5px 12px; border-radius: 3px; font-size: 12px;
+      border: 1px solid rgba(255,255,255,0.1); border-right: 3px solid #f5b041;
     }
+    .kf-mine { border: 1.5px solid #e74c3c; background: rgba(45, 12, 12, 0.85); }
 
-    /* GÓC DƯỚI TRÁI: HP + GIÁP + TIỀN */
+    /* GÓC DƯỚI TRÁI: HP, GIÁP, TIỀN */
     #bottomLeft {
       position: fixed; bottom: 18px; left: 18px;
-      background: rgba(12, 16, 22, 0.78); padding: 10px 16px; border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.12); min-width: 195px;
+      background: linear-gradient(90deg, rgba(12, 16, 24, 0.82), rgba(12, 16, 24, 0.55));
+      backdrop-filter: blur(6px); padding: 10px 18px; border-radius: 4px;
+      border-left: 3px solid #2ecc71; min-width: 220px;
     }
-    .stat-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-weight: 800; font-size: 18px; }
-    .hp-color { color: #2ecc71; }
-    .ap-color { color: #5dade2; }
-    .bar-bg { flex: 1; height: 7px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; }
+    .hp-ap-row { display: flex; align-items: baseline; gap: 18px; }
+    .hp-num { font-size: 32px; font-weight: 900; color: #fff; line-height: 1; }
+    .ap-num { font-size: 22px; font-weight: 800; color: #5dade2; line-height: 1; }
+    .bar-bg { width: 100%; height: 4px; background: rgba(255,255,255,0.15); margin: 7px 0; border-radius: 2px; overflow: hidden; }
     .bar-fill-hp { height: 100%; background: #2ecc71; width: 100%; transition: width 0.15s; }
-    .bar-fill-ap { height: 100%; background: #3498db; width: 0%; transition: width 0.15s; }
-    .money-row { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 800; color: #f1c40f; margin-top: 4px; }
-    .shop-hint { font-size: 11px; color: #fff; background: #d35400; padding: 2px 7px; border-radius: 4px; }
+    .money-row { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 800; color: #2ecc71; }
+    .shop-hint { font-size: 11px; color: #fff; background: rgba(245, 176, 65, 0.25); border: 1px solid #f5b041; padding: 2px 8px; border-radius: 3px; }
 
-    /* THANH Ô VŨ KHÍ Ở GIỮA DƯỚI */
-    #hotbar {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      display: flex; gap: 6px;
+    /* GÓC DƯỚI PHẢI: DANH SÁCH VŨ KHÍ & ĐẠN GIỐNG CS:GO */
+    #weaponStack {
+      position: fixed; bottom: 86px; right: 18px;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
     }
-    .slot-box {
-      background: rgba(12, 16, 22, 0.75); border: 1.5px solid rgba(255,255,255,0.15);
-      padding: 6px 12px; border-radius: 8px; text-align: center; min-width: 78px;
-      font-size: 11px; color: #aaa;
+    .w-stack-item {
+      background: rgba(12, 16, 24, 0.55); padding: 4px 12px; border-radius: 3px;
+      font-size: 12px; color: #9aa5b1; border-right: 2px solid transparent; min-width: 140px; text-align: right;
     }
-    .slot-box.active { border-color: #f39c12; background: rgba(243, 156, 18, 0.22); color: #fff; font-weight: 700; }
-    .slot-key { display: block; font-size: 10px; color: #f39c12; font-weight: 800; }
+    .w-stack-item.active {
+      background: linear-gradient(270deg, rgba(245, 176, 65, 0.3), rgba(12, 16, 24, 0.65));
+      color: #fff; font-weight: 700; border-right: 3px solid #f5b041;
+    }
 
-    /* GÓC DƯỚI PHẢI: TÊN SÚNG & ĐẠN */
     #bottomRight {
       position: fixed; bottom: 18px; right: 18px;
-      background: rgba(12, 16, 22, 0.78); padding: 10px 18px; border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.12); text-align: right; min-width: 155px;
+      background: linear-gradient(270deg, rgba(12, 16, 24, 0.85), rgba(12, 16, 24, 0.55));
+      backdrop-filter: blur(6px); padding: 8px 18px; border-radius: 4px;
+      border-right: 3px solid #f5b041; text-align: right; min-width: 180px;
     }
-    #weaponName { font-size: 13px; color: #f5b041; font-weight: 800; text-transform: uppercase; }
-    #ammoDisplay { font-size: 26px; font-weight: 900; margin-top: 2px; }
+    #weaponName { font-size: 12px; color: #f5b041; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; }
+    #ammoDisplay { font-size: 28px; font-weight: 900; line-height: 1.1; }
 
-    /* HIỆU ỨNG TRÚNG ĐẠN & BOM MÙ */
-    #damageFlash {
-      display: none; position: fixed; inset: 0;
-      background: radial-gradient(circle, transparent 40%, rgba(220, 20, 20, 0.6));
+    #inspectHint {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,0.55); padding: 4px 14px; border-radius: 20px;
+      font-size: 11px; color: rgba(255,255,255,0.75); letter-spacing: 0.5px;
     }
-    #flashOverlay {
-      position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 15;
-    }
+
+    #damageFlash { display: none; position: fixed; inset: 0; background: radial-gradient(circle, transparent 40%, rgba(220, 20, 20, 0.65)); }
+    #flashOverlay { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 15; }
     #respawnBanner {
       display: none; position: fixed; top: 38%; left: 50%; transform: translate(-50%, -50%);
-      background: rgba(0,0,0,0.85); border: 1px solid #e74c3c; padding: 16px 30px; border-radius: 10px;
-      font-size: 20px; font-weight: 800; color: #ff5252; text-align: center;
+      background: rgba(12, 16, 24, 0.9); border-top: 3px solid #e74c3c; padding: 18px 32px;
+      border-radius: 6px; font-size: 20px; font-weight: 800; color: #ff6b6b; text-align: center;
     }
     #clickToLock {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.48);
       align-items: center; justify-content: center; flex-direction: column; gap: 10px;
       font-size: 22px; font-weight: 800; pointer-events: auto; cursor: pointer; z-index: 25;
+      text-shadow: 0 2px 8px #000;
     }
 
-    /* CỬA HÀNG MUA VẬT PHẨM (PHÍM B) */
+    /* ================= BUY MENU PANORAMA (PHÍM B) ================= */
     #buyMenu {
       display: none; position: fixed; inset: 0; z-index: 45;
-      background: rgba(8, 10, 15, 0.8); backdrop-filter: blur(4px);
+      background: rgba(8, 11, 16, 0.78); backdrop-filter: blur(8px);
       align-items: center; justify-content: center; padding: 16px;
     }
     .shop-modal {
-      background: linear-gradient(180deg, #1b202b, #11141b);
-      border: 1.5px solid #f39c12; border-radius: 14px;
-      width: 820px; max-width: 96vw; max-height: 90vh; overflow-y: auto;
-      padding: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.9);
+      background: rgba(18, 22, 30, 0.95);
+      border: 1px solid rgba(255,255,255,0.16); border-top: 3px solid #f5b041;
+      border-radius: 8px; width: 880px; max-width: 96vw; max-height: 92vh; overflow-y: auto;
+      padding: 20px 24px; box-shadow: 0 25px 70px rgba(0,0,0,0.9);
     }
     .shop-header {
       display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid #333; padding-bottom: 12px; margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 12px; margin-bottom: 12px;
     }
-    .shop-header h2 { color: #f5b041; font-size: 20px; }
-    .shop-cash { font-size: 20px; font-weight: 900; color: #2ecc71; }
-    .shop-msg { text-align: center; min-height: 20px; font-size: 13px; font-weight: 700; margin-bottom: 10px; color: #f1c40f; }
+    .shop-header h2 { font-size: 19px; letter-spacing: 1px; color: #fff; text-transform: uppercase; }
+    .shop-header h2 span { color: #f5b041; }
+    .shop-cash { font-size: 22px; font-weight: 900; color: #2ecc71; }
+    .shop-msg { text-align: center; min-height: 20px; font-size: 13px; font-weight: 700; margin-bottom: 12px; color: #f5b041; }
 
-    .shop-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .shop-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
     .shop-col h4 {
-      background: rgba(243, 156, 18, 0.15); color: #f5b041;
-      padding: 6px 10px; border-radius: 6px; font-size: 13px; margin-bottom: 8px;
-      border-left: 3px solid #f39c12;
+      background: rgba(255,255,255,0.06); color: #f5b041;
+      padding: 7px 12px; border-radius: 3px; font-size: 12px; margin-bottom: 8px;
+      letter-spacing: 1px; border-left: 3px solid #f5b041;
     }
     .shop-item {
       display: flex; justify-content: space-between; align-items: center;
-      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
-      padding: 9px 11px; border-radius: 8px; margin-bottom: 7px;
-      cursor: pointer; transition: all 0.15s;
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+      padding: 10px 12px; border-radius: 4px; margin-bottom: 7px; cursor: pointer; transition: all 0.12s;
     }
-    .shop-item:hover { background: rgba(243, 156, 18, 0.18); border-color: #f39c12; transform: translateX(3px); }
+    .shop-item:hover { background: rgba(245, 176, 65, 0.16); border-color: #f5b041; transform: translateX(3px); }
     .shop-item-name { font-size: 13px; font-weight: 700; color: #fff; }
-    .shop-item-desc { font-size: 11px; color: #9aa5b1; margin-top: 2px; }
+    .shop-item-desc { font-size: 11px; color: #8b9bb4; margin-top: 2px; }
     .shop-item-price { font-size: 13px; font-weight: 800; color: #2ecc71; }
 
     .btn-close-shop {
-      margin-top: 14px; width: 100%; padding: 12px; border: none; border-radius: 8px;
-      background: linear-gradient(90deg, #27ae60, #2ecc71); color: #fff;
-      font-size: 15px; font-weight: 800; cursor: pointer;
+      margin-top: 14px; width: 100%; padding: 12px; border: none; border-radius: 4px;
+      background: linear-gradient(90deg, #1e8449, #27ae60); color: #fff;
+      font-size: 14px; font-weight: 800; letter-spacing: 1px; cursor: pointer;
     }
 
     /* BẢNG TAB */
     #scoreboardOverlay {
       display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      width: 580px; max-width: 92vw; background: rgba(12, 15, 22, 0.94);
-      border: 1.5px solid #f39c12; border-radius: 12px; padding: 18px; z-index: 35;
+      width: 600px; max-width: 92vw; background: rgba(14, 18, 26, 0.94); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2); border-top: 3px solid #f5b041;
+      border-radius: 6px; padding: 18px; z-index: 35;
     }
-    #scoreboardOverlay h3 { text-align: center; margin-bottom: 12px; color: #f5b041; }
-    .sb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .sb-col h4 { padding: 6px 10px; border-radius: 5px; margin-bottom: 6px; font-size: 13px; }
-    .sb-row { display: flex; justify-content: space-between; padding: 5px 8px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    #scoreboardOverlay h3 { text-align: center; margin-bottom: 14px; color: #f5b041; letter-spacing: 1px; font-size: 15px; }
+    .sb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .sb-col h4 { padding: 7px 10px; border-radius: 3px; margin-bottom: 6px; font-size: 12px; letter-spacing: 1px; }
+    .sb-row { display: flex; justify-content: space-between; padding: 6px 8px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.07); }
 
     #matchBanner {
       display: none; position: fixed; top: 28%; left: 50%; transform: translate(-50%, -50%);
-      background: rgba(10,12,18,0.92); border: 2px solid #f5b041; padding: 24px 36px;
-      border-radius: 12px; text-align: center; z-index: 50;
+      background: rgba(12, 16, 24, 0.94); border: 1px solid #f5b041; padding: 26px 40px;
+      border-radius: 8px; text-align: center; z-index: 50; box-shadow: 0 20px 60px #000;
     }
   </style>
 </head>
 <body>
 
-  <!-- LOBBY -->
+  <!-- LOBBY PANORAMA CS:GO -->
   <div id="lobby">
-    <div class="lobby-card">
-      <h1>CROSSFIRE: ITALY 3D</h1>
-      <p class="lobby-sub">Đấu Đội 4vs4 Online • Đầy Đủ Kho Vũ Khí, Bom & Giáp</p>
+    <div class="panorama-container">
+      <!-- Cột Trái: Thông tin & Chọn Đội -->
+      <div class="p-panel">
+        <div class="p-title">CS:GO <span>ITALY 3D</span></div>
+        <div class="p-sub">COUNTER-STRIKE PANORAMA • 4vs4 ONLINE</div>
 
-      <div class="field">
-        <label>Tên chiến binh</label>
-        <input type="text" id="nameInput" placeholder="Nhập tên..." maxlength="15" value="Sniper_VN">
+        <div class="field">
+          <label>Tên người chơi</label>
+          <input type="text" id="nameInput" placeholder="Nhập tên..." maxlength="15" value="S1mple_VN">
+        </div>
+        <div class="field">
+          <label>Mã phòng</label>
+          <input type="text" id="roomInput" value="ITALY-1" maxlength="12" style="text-transform:uppercase;">
+        </div>
+        <div class="field">
+          <label>Chất lượng đồ họa</label>
+          <select id="gfxSelect" onchange="applyGraphicsSetting()">
+            <option value="high">Cao (Đổ bóng 2K + Phản chiếu kim loại)</option>
+            <option value="med">Trung bình (Ưu tiên FPS cao cho máy yếu)</option>
+          </select>
+        </div>
+
+        <div class="team-btns">
+          <button class="btn-team btn-ct" onclick="joinTeam('CT')">
+            Counter-Terrorist
+            <small id="ctCount">0 / 4 người</small>
+          </button>
+          <button class="btn-team btn-t" onclick="joinTeam('T')">
+            Terrorist
+            <small id="tCount">0 / 4 người</small>
+          </button>
+        </div>
+
+        <div id="joinError" style="color:#ff6b6b; font-size:13px; text-align:center;"></div>
+
+        <div class="controls-guide">
+          <b>Phím tắt CS:GO:</b><br>
+          • <b>B</b>: Mở Cửa hàng (Súng, Giáp, Bom) &nbsp;|&nbsp; <b>F</b>: Soi Súng / Dao<br>
+          • <b>1 / 2 / 3 / 4</b>: Đổi Súng, Lục, Dao Karambit, Bom<br>
+          • <b>Chuột phải</b>: Ngắm Zoom AWP / Đâm dao &nbsp;|&nbsp; <b>TAB</b>: Bảng điểm
+        </div>
       </div>
-      <div class="field">
-        <label>Mã phòng</label>
-        <input type="text" id="roomInput" value="ITALY-1" maxlength="12" style="text-transform:uppercase;">
-      </div>
 
-      <div class="team-btns">
-        <button class="btn-team btn-ct" onclick="joinTeam('CT')">
-          Đội Global Risk (CT)
-          <small id="ctCount">0 / 4 người</small>
-        </button>
-        <button class="btn-team btn-t" onclick="joinTeam('T')">
-          Đội Black List (T)
-          <small id="tCount">0 / 4 người</small>
-        </button>
-      </div>
+      <!-- Cột Phải: Kho Skin CS:GO -->
+      <div class="p-panel">
+        <div class="p-title" style="font-size:18px;">KHO <span>SKIN VŨ KHÍ</span></div>
+        <div class="p-sub">Tùy chỉnh ngoại trang súng & dao Karambit</div>
 
-      <div id="joinError" style="color:#ff5252; font-size:13px; text-align:center; margin-bottom:8px;"></div>
+        <div class="skin-grid">
+          <div class="skin-box">
+            <label>AK-47</label>
+            <select id="skin_rifle_ak" onchange="saveSkins()">
+              <option value="redline">Redline (Carbon Đỏ)</option>
+              <option value="asiimov">Asiimov (Cam Trắng)</option>
+              <option value="gold">Gold Arabesque (Vàng 24K)</option>
+            </select>
+          </div>
+          <div class="skin-box">
+            <label>M4A1-S</label>
+            <select id="skin_rifle_m4" onchange="saveSkins()">
+              <option value="printstream">Printstream (Ngọc Trai)</option>
+              <option value="hyper_beast">Hyper Beast (Quái Thú)</option>
+              <option value="gold">Golden Coil (Vàng Đen)</option>
+            </select>
+          </div>
+          <div class="skin-box">
+            <label>AWP (Súng Ngắm)</label>
+            <select id="skin_sniper_awp" onchange="saveSkins()">
+              <option value="dragon_lore">Dragon Lore (Rồng Vàng)</option>
+              <option value="asiimov">Asiimov (Cam Trắng)</option>
+              <option value="hyper_beast">Hyper Beast (Neon)</option>
+            </select>
+          </div>
+          <div class="skin-box">
+            <label>Desert Eagle</label>
+            <select id="skin_pistol_deagle" onchange="saveSkins()">
+              <option value="blaze">Blaze (Lửa Rực)</option>
+              <option value="printstream">Printstream (Trắng)</option>
+              <option value="gold">24K Gold</option>
+            </select>
+          </div>
+          <div class="skin-box">
+            <label>P90 / Shotgun</label>
+            <select id="skin_smg_p90" onchange="saveSkins()">
+              <option value="asiimov">Asiimov</option>
+              <option value="hyper_beast">Hyper Beast</option>
+              <option value="redline">Redline</option>
+            </select>
+          </div>
+          <div class="skin-box">
+            <label>Dao Karambit</label>
+            <select id="skin_knife" onchange="saveSkins()">
+              <option value="fade">Fade (7 Sắc Cầu Vồng)</option>
+              <option value="ruby">Doppler Ruby (Đỏ Ngọc)</option>
+              <option value="dragon_lore">Lore (Vàng Rồng)</option>
+            </select>
+          </div>
+        </div>
 
-      <div class="controls-guide">
-        <b>Phím điều khiển:</b><br>
-        • <b>B</b>: Mở Cửa Hàng mua Súng, Lựu đạn & Giáp<br>
-        • <b>W A S D</b>: Di chuyển &nbsp;|&nbsp; <b>Space</b>: Nhảy &nbsp;|&nbsp; <b>R</b>: Nạp đạn<br>
-        • <b>Chuột trái</b>: Bắn / Ném bom &nbsp;|&nbsp; <b>Chuột phải</b>: Ngắm Zoom (AWP) / Đâm dao<br>
-        • <b>Phím 1 / 2 / 3 / 4</b>: Súng chính / Lục / Dao / Đổi Lựu đạn &nbsp;|&nbsp; <b>TAB</b>: Bảng điểm
+        <div class="controls-guide" style="margin-top:16px; border-left-color:#f5b041;">
+          💡 <b>Mẹo:</b> Vào trận bấm phím <b>F</b> bất cứ lúc nào để xoay ngắm cận cảnh skin súng & dao Karambit dưới ánh nắng!
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- HUD -->
+  <!-- HUD PANORAMA -->
   <div id="hud">
     <div id="radarWrap">
-      <canvas id="radarCanvas" width="148" height="160"></canvas>
-      <div class="radar-label">ITALY • RADAR</div>
+      <canvas id="radarCanvas" width="154" height="168"></canvas>
+      <div class="radar-label">DE_ITALY</div>
     </div>
 
     <div id="topScore">
-      <span class="sc-ct">CT: <span id="scoreCT">0</span></span>
-      <span class="sc-time" id="matchTimer">10:00</span>
-      <span class="sc-t">T: <span id="scoreT">0</span></span>
+      <div class="sc-team sc-ct" id="scoreCT">0</div>
+      <div class="sc-time" id="matchTimer">10:00</div>
+      <div class="sc-team sc-t" id="scoreT">0</div>
     </div>
 
     <div id="killBanner">HEADSHOT!</div>
     <div id="killFeed"></div>
 
     <div id="sniperScope">
-      <div class="scope-h"></div>
-      <div class="scope-v"></div>
-      <div class="scope-dot"></div>
+      <div class="scope-h"></div><div class="scope-v"></div><div class="scope-dot"></div>
     </div>
 
     <div id="crosshair">
-      <div class="ch-line ch-top"></div>
-      <div class="ch-line ch-bot"></div>
-      <div class="ch-line ch-left"></div>
-      <div class="ch-line ch-right"></div>
+      <div class="ch-line ch-top"></div><div class="ch-line ch-bot"></div>
+      <div class="ch-line ch-left"></div><div class="ch-line ch-right"></div>
     </div>
 
     <div id="bottomLeft">
-      <div class="stat-row hp-color">
-        <span>❤️ <span id="hpVal">100</span></span>
-        <div class="bar-bg"><div id="hpBar" class="bar-fill-hp"></div></div>
+      <div class="hp-ap-row">
+        <div class="hp-num">✚ <span id="hpVal">100</span></div>
+        <div class="ap-num">🛡️ <span id="apVal">0</span><span id="helmetIcon" style="font-size:14px;"></span></div>
       </div>
-      <div class="stat-row ap-color">
-        <span>🛡️ <span id="apVal">0</span><span id="helmetIcon" style="font-size:13px;"></span></span>
-        <div class="bar-bg"><div id="apBar" class="bar-fill-ap"></div></div>
-      </div>
+      <div class="bar-bg"><div id="hpBar" class="bar-fill-hp"></div></div>
       <div class="money-row">
-        <span>💰 $<span id="moneyVal">3200</span></span>
-        <span class="shop-hint">[B] Cửa Hàng</span>
+        <span>$<span id="moneyVal">3200</span></span>
+        <span class="shop-hint">[B] MUA ĐỒ</span>
       </div>
     </div>
 
-    <div id="hotbar">
-      <div id="slot1" class="slot-box"><span class="slot-key">[1] CHÍNH</span><span id="slot1Name">Trống</span></div>
-      <div id="slot2" class="slot-box active"><span class="slot-key">[2] LỤC</span><span id="slot2Name">USP-S</span></div>
-      <div id="slot3" class="slot-box"><span class="slot-key">[3] DAO</span><span>Dao Găm</span></div>
-      <div id="slot4" class="slot-box"><span class="slot-key">[4] BOM</span><span id="slot4Name">0 Bom</span></div>
+    <div id="weaponStack">
+      <div id="stack1" class="w-stack-item">[1] Trống</div>
+      <div id="stack2" class="w-stack-item active">[2] USP-S</div>
+      <div id="stack3" class="w-stack-item">[3] Karambit</div>
+      <div id="stack4" class="w-stack-item">[4] 0 Bom</div>
     </div>
 
     <div id="bottomRight">
@@ -341,105 +418,107 @@
       <div id="ammoDisplay">12 / 48</div>
     </div>
 
+    <div id="inspectHint">[B] Cửa Hàng &nbsp;•&nbsp; [F] Soi Súng &nbsp;•&nbsp; [R] Nạp Đạn &nbsp;•&nbsp; [TAB] Tỷ Số</div>
+
     <div id="damageFlash"></div>
     <div id="flashOverlay"></div>
-    <div id="respawnBanner">BẠN ĐÃ HY SINH!<br><small>Hồi sinh sau 3 giây (Giữ nguyên súng đã mua)</small></div>
+    <div id="respawnBanner">BẠN ĐÃ BỊ HẠ!<br><small>Đang hồi sinh sau 3 giây (Giữ nguyên súng chính)</small></div>
   </div>
 
   <div id="clickToLock">
     <div>👆 Click vào màn hình để khóa chuột & chiến đấu!</div>
-    <div style="font-size:14px; color:#f5b041;">Nhấn [B] bất cứ lúc nào để mở Cửa Hàng vũ khí</div>
+    <div style="font-size:14px; color:#f5b041;">[B] Cửa hàng • [F] Soi súng Karambit / Dragon Lore</div>
   </div>
 
-  <!-- CỬA HÀNG VŨ KHÍ & VẬT PHẨM (PHÍM B) -->
+  <!-- BUY MENU -->
   <div id="buyMenu">
     <div class="shop-modal">
       <div class="shop-header">
-        <h2>🛒 CỬA HÀNG VŨ KHÍ & TRANG BỊ (ITALY ARMORY)</h2>
-        <div class="shop-cash">💰 $<span id="shopMoney">3200</span></div>
+        <h2>CS:GO <span>BUY MENU</span> • ITALY</h2>
+        <div class="shop-cash">$<span id="shopMoney">3200</span></div>
       </div>
-      <div id="shopMsg" class="shop-msg">Chọn vật phẩm để trang bị ngay lập tức!</div>
+      <div id="shopMsg" class="shop-msg">Chọn vũ khí, lựu đạn hoặc giáp để trang bị ngay!</div>
 
       <div class="shop-sections">
         <div class="shop-col">
-          <h4>1. SÚNG TRƯỜNG & BẮN TỈA</h4>
+          <h4>SÚNG CHÍNH & BẮN TỈA</h4>
           <div class="shop-item" onclick="buy('smg_p90')">
-            <div><div class="shop-item-name">P90 (Tiểu liên)</div><div class="shop-item-desc">50 viên • Bắn siêu nhanh</div></div>
+            <div><div class="shop-item-name">P90</div><div class="shop-item-desc">50 viên • Bắn siêu nhanh</div></div>
             <div class="shop-item-price">$1,500</div>
           </div>
           <div class="shop-item" onclick="buy('shotgun')">
-            <div><div class="shop-item-name">XM1014 (Shotgun)</div><div class="shop-item-desc">Bắn chùm 6 viên tầm gần</div></div>
+            <div><div class="shop-item-name">XM1014 Shotgun</div><div class="shop-item-desc">6 viên chùm tầm gần</div></div>
             <div class="shop-item-price">$2,000</div>
           </div>
           <div class="shop-item" onclick="buy('rifle_ak')">
-            <div><div class="shop-item-name">AK-47 Classic</div><div class="shop-item-desc">Sát thương cao • 1 viên Headshot</div></div>
+            <div><div class="shop-item-name">AK-47</div><div class="shop-item-desc">Uy lực cực mạnh • 1-tap</div></div>
             <div class="shop-item-price">$2,700</div>
           </div>
           <div class="shop-item" onclick="buy('rifle_m4')">
-            <div><div class="shop-item-name">M4A1-S Giảm Thanh</div><div class="shop-item-desc">Êm, chính xác cực cao</div></div>
+            <div><div class="shop-item-name">M4A1-S</div><div class="shop-item-desc">Giảm thanh • Chính xác cao</div></div>
             <div class="shop-item-price">$3,100</div>
           </div>
           <div class="shop-item" onclick="buy('sniper_awp')">
-            <div><div class="shop-item-name">AWP (Súng Ngắm)</div><div class="shop-item-desc">Chuột phải Zoom • 1 phát hạ gục</div></div>
+            <div><div class="shop-item-name">AWP Sniper</div><div class="shop-item-desc">Chuột phải Zoom • 1 phát chết</div></div>
             <div class="shop-item-price">$4,750</div>
           </div>
         </div>
 
         <div class="shop-col">
-          <h4>2. SÚNG LỤC & LỰU ĐẠN</h4>
+          <h4>SÚNG LỤC & LỰU ĐẠN</h4>
           <div class="shop-item" onclick="buy('pistol_deagle')">
-            <div><div class="shop-item-name">Desert Eagle (Lục Bạc)</div><div class="shop-item-desc">7 viên • Uy lực cực mạnh</div></div>
+            <div><div class="shop-item-name">Desert Eagle</div><div class="shop-item-desc">7 viên • Sát thương khủng</div></div>
             <div class="shop-item-price">$700</div>
           </div>
           <div class="shop-item" onclick="buy('grenade_he')">
-            <div><div class="shop-item-name">💣 Lựu Đạn Nổ (HE)</div><div class="shop-item-desc">Nổ lan sát thương diện rộng</div></div>
+            <div><div class="shop-item-name">💣 HE Grenade</div><div class="shop-item-desc">Lựu đạn nổ sát thương lan</div></div>
             <div class="shop-item-price">$300</div>
           </div>
           <div class="shop-item" onclick="buy('grenade_flash')">
-            <div><div class="shop-item-name">⚡ Bom Mù (Flashbang)</div><div class="shop-item-desc">Làm lóa trắng mắt kẻ địch</div></div>
+            <div><div class="shop-item-name">⚡ Flashbang</div><div class="shop-item-desc">Bom mù lóa mắt đối thủ</div></div>
             <div class="shop-item-price">$200</div>
           </div>
           <div class="shop-item" onclick="buy('grenade_smoke')">
-            <div><div class="shop-item-name">💨 Bom Khói (Smoke)</div><div class="shop-item-desc">Tạo màn khói che tầm nhìn 12s</div></div>
+            <div><div class="shop-item-name">💨 Smoke Grenade</div><div class="shop-item-desc">Bom khói che đường 12 giây</div></div>
             <div class="shop-item-price">$300</div>
           </div>
         </div>
 
         <div class="shop-col">
-          <h4>3. GIÁP & HỖ TRỢ</h4>
+          <h4>GIÁP & TRANG BỊ</h4>
           <div class="shop-item" onclick="buy('armor_vest')">
-            <div><div class="shop-item-name">🛡️ Giáp Thân (100 AP)</div><div class="shop-item-desc">Giảm 45% sát thương vào người</div></div>
+            <div><div class="shop-item-name">🛡️ Kevlar Vest</div><div class="shop-item-desc">100 Giáp giảm 45% sát thương</div></div>
             <div class="shop-item-price">$650</div>
           </div>
           <div class="shop-item" onclick="buy('armor_helmet')">
-            <div><div class="shop-item-name">🪖 Giáp + Mũ Chống Đạn</div><div class="shop-item-desc">100 AP + Chống 1-tap Headshot</div></div>
+            <div><div class="shop-item-name">🪖 Kevlar + Helmet</div><div class="shop-item-desc">100 Giáp + Chống 1-tap đầu</div></div>
             <div class="shop-item-price">$1,000</div>
           </div>
           <div class="shop-item" onclick="buy('medkit')">
-            <div><div class="shop-item-name">💊 Hộp Cứu Thương</div><div class="shop-item-desc">Hồi ngay lập tức +50 HP</div></div>
+            <div><div class="shop-item-name">💊 Medishot (+50 HP)</div><div class="shop-item-desc">Hồi máu khẩn cấp</div></div>
             <div class="shop-item-price">$400</div>
           </div>
           <div class="shop-item" onclick="buy('ammo_refill')">
-            <div><div class="shop-item-name">🔋 Nạp Đầy Đạn</div><div class="shop-item-desc">Làm đầy đạn mọi súng đang cầm</div></div>
+            <div><div class="shop-item-name">🔋 Full Ammo</div><div class="shop-item-desc">Nạp đầy đạn tất cả súng</div></div>
             <div class="shop-item-price">$150</div>
           </div>
         </div>
       </div>
 
-      <button class="btn-close-shop" onclick="toggleBuyMenu(false)">QUAY LẠI CHIẾN ĐẤU [ESC / B]</button>
+      <button class="btn-close-shop" onclick="toggleBuyMenu(false)">QUAY LẠI TRẬN ĐẤU [B / ESC]</button>
     </div>
   </div>
 
-  <!-- BẢNG ĐIỂM TAB -->
+  <!-- TAB SCOREBOARD -->
   <div id="scoreboardOverlay">
-    <h3>BẢNG TỶ SỐ 4VS4 (MỤC TIÊU: 40 MẠNG)</h3>
+    <h3>COUNTER-STRIKE 4vs4 SCOREBOARD • DE_ITALY (FIRST TO 40)</h3>
     <div class="sb-grid">
       <div class="sb-col">
-        <h4 style="background:#154360;">GLOBAL RISK (CT)</h4>
+        <h4 style="background:rgba(41,128,185,0.4); color:#85c1e9;">COUNTER-TERRORISTS</h4>
         <div id="sbListCT"></div>
       </div>
       <div class="sb-col">
-        <h4 style="background:#78281f;">BLACK LIST (T)</h4>
+        <h4 style="background:rgba(211,84,0,0.4); color:#f8c471;">TERRORISTS</h4>
         <div id="sbListT"></div>
       </div>
     </div>
@@ -448,7 +527,7 @@
   <div id="matchBanner">
     <h2 id="matchWinTitle" style="color:#f5b041; font-size:28px;"></h2>
     <p id="matchWinScore" style="margin-top:8px; font-size:16px;"></p>
-    <p style="margin-top:8px; color:#aaa; font-size:13px;">Đang chuẩn bị trận mới (8 giây)...</p>
+    <p style="margin-top:8px; color:#aaa; font-size:13px;">Đang khởi động lại ván đấu (8 giây)...</p>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
@@ -457,41 +536,53 @@
 
   <script>
     const socket = io();
-    let selfId = null;
-    let myTeam = 'CT';
-    let gameStarted = false;
-    let isLocked = false;
-    let isShopOpen = false;
+    let selfId = null, myTeam = 'CT', gameStarted = false, isLocked = false, isShopOpen = false;
     let roomPlayers = {};
 
     const WEAPON_STATS = {
-      rifle_ak: { name: 'AK-47', max: 30, resMax: 90, fireRate: 115, auto: true, recoil: 0.022, speed: 10.2 },
-      rifle_m4: { name: 'M4A1-S', max: 30, resMax: 90, fireRate: 95, auto: true, recoil: 0.013, speed: 10.5 },
-      smg_p90: { name: 'P90 SMG', max: 50, resMax: 100, fireRate: 68, auto: true, recoil: 0.009, speed: 11.4 },
+      rifle_ak: { name: 'AK-47', max: 30, resMax: 90, fireRate: 112, auto: true, recoil: 0.022, speed: 10.2 },
+      rifle_m4: { name: 'M4A1-S', max: 30, resMax: 90, fireRate: 94, auto: true, recoil: 0.013, speed: 10.5 },
+      smg_p90: { name: 'P90', max: 50, resMax: 100, fireRate: 68, auto: true, recoil: 0.009, speed: 11.4 },
       shotgun: { name: 'XM1014', max: 7, resMax: 28, fireRate: 420, auto: false, recoil: 0.045, speed: 10.2, pellets: 6 },
-      sniper_awp: { name: 'AWP', max: 5, resMax: 20, fireRate: 1150, auto: false, recoil: 0.06, speed: 9.2, sniper: true },
+      sniper_awp: { name: 'AWP', max: 5, resMax: 20, fireRate: 1150, auto: false, recoil: 0.06, speed: 9.2 },
       pistol_usp: { name: 'USP-S', max: 12, resMax: 48, fireRate: 210, auto: false, recoil: 0.014, speed: 11.2 },
       pistol_deagle: { name: 'Desert Eagle', max: 7, resMax: 35, fireRate: 300, auto: false, recoil: 0.032, speed: 11.2 },
-      knife: { name: 'Dao Găm', max: 0, resMax: 0, fireRate: 400, auto: false, recoil: 0, speed: 12.6, melee: true }
+      knife: { name: 'Karambit', max: 0, resMax: 0, fireRate: 400, auto: false, recoil: 0, speed: 12.6 }
     };
+
+    const skinLoadout = JSON.parse(localStorage.getItem('cs_skins') || 'null') || {
+      rifle_ak: 'redline', rifle_m4: 'printstream', sniper_awp: 'dragon_lore',
+      pistol_deagle: 'blaze', pistol_usp: 'printstream', smg_p90: 'asiimov',
+      shotgun: 'asiimov', knife: 'fade'
+    };
+
+    function syncSkinSelectors() {
+      ['rifle_ak', 'rifle_m4', 'sniper_awp', 'pistol_deagle', 'smg_p90', 'knife'].forEach(k => {
+        const el = document.getElementById('skin_' + k);
+        if (el && skinLoadout[k]) el.value = skinLoadout[k];
+      });
+    }
+    syncSkinSelectors();
+
+    function saveSkins() {
+      ['rifle_ak', 'rifle_m4', 'sniper_awp', 'pistol_deagle', 'smg_p90', 'knife'].forEach(k => {
+        skinLoadout[k] = document.getElementById('skin_' + k).value;
+      });
+      skinLoadout.shotgun = skinLoadout.smg_p90;
+      localStorage.setItem('cs_skins', JSON.stringify(skinLoadout));
+    }
 
     const player = {
       x: 0, y: 0, z: 0, vy: 0, yaw: 0, pitch: 0,
       hp: 100, armor: 0, hasHelmet: false, money: 3200, alive: true,
       primary: null, secondary: 'pistol_usp',
       grenades: { he: 0, flash: 0, smoke: 0 },
-      ammoState: {
-        pistol_usp: { ammo: 12, reserve: 48 }
-      }
+      ammoState: { pistol_usp: { ammo: 12, reserve: 48 } }
     };
-    let activeSlot = 2; // 1=Primary, 2=Secondary, 3=Knife, 4=Grenade
-    let activeGrenadeType = 'he';
-    let zoomLevel = 0; // 0, 1, 2 cho AWP
+    let activeSlot = 2, activeGrenadeType = 'he', zoomLevel = 0;
 
     const roomInput = document.getElementById('roomInput');
-    function pollRoomCounts() {
-      if (!gameStarted) socket.emit('getRoomCounts', roomInput.value);
-    }
+    function pollRoomCounts() { if (!gameStarted) socket.emit('getRoomCounts', roomInput.value); }
     setInterval(pollRoomCounts, 1500);
     pollRoomCounts();
 
@@ -499,41 +590,38 @@
       document.getElementById('ctCount').textContent = `${CT} / 4 người`;
       document.getElementById('tCount').textContent = `${T} / 4 người`;
     });
-
     socket.on('joinError', (msg) => { document.getElementById('joinError').textContent = msg; });
 
     function joinTeam(team) {
-      const name = document.getElementById('nameInput').value.trim() || 'ChiếnBinh';
+      saveSkins();
+      const name = document.getElementById('nameInput').value.trim() || 'Player';
       const roomId = roomInput.value.trim() || 'ITALY-1';
       socket.emit('joinGame', { roomId, name, team });
     }
 
-    // =================== ÂM THANH TỔNG HỢP ===================
+    // =================== ÂM THANH ===================
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playGunSound(wId) {
       try {
         if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
         if (wId === 'knife') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(420, audioCtx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.09);
+          osc.type = 'sine'; osc.frequency.setValueAtTime(480, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.08);
           gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
         } else if (wId === 'sniper_awp') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(120, audioCtx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(28, audioCtx.currentTime + 0.25);
-          gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(115, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(24, audioCtx.currentTime + 0.28);
+          gain.gain.setValueAtTime(0.36, audioCtx.currentTime);
         } else {
           osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(wId === 'rifle_m4' ? 230 : 175, audioCtx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(35, audioCtx.currentTime + 0.12);
-          gain.gain.setValueAtTime(wId === 'rifle_m4' ? 0.16 : 0.25, audioCtx.currentTime);
+          osc.frequency.setValueAtTime((wId === 'rifle_m4' || wId === 'pistol_usp') ? 245 : 170, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(34, audioCtx.currentTime + 0.12);
+          gain.gain.setValueAtTime((wId === 'rifle_m4' || wId === 'pistol_usp') ? 0.15 : 0.26, audioCtx.currentTime);
         }
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.18);
         osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(); osc.stop(audioCtx.currentTime + 0.22);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.24);
       } catch (e) {}
     }
 
@@ -544,22 +632,17 @@
         const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
         const data = buf.getChannelData(0);
         for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.12));
-        const src = audioCtx.createBufferSource();
-        src.buffer = buf;
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'lowpass'; filter.frequency.value = 380;
-        src.connect(filter); filter.connect(audioCtx.destination);
-        src.start();
+        const src = audioCtx.createBufferSource(); src.buffer = buf;
+        const filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 380;
+        src.connect(filter); filter.connect(audioCtx.destination); src.start();
       } catch (e) {}
     }
 
     function playTone(freq, dur = 0.14) {
       try {
         if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
         gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + dur);
         osc.connect(gain); gain.connect(audioCtx.destination);
@@ -567,171 +650,407 @@
       } catch (e) {}
     }
 
-    // =================== THREE.JS & ĐỒ HỌA ITALY PHONG CÁCH CF ===================
+    // =================== RENDERER PBR & MÔI TRƯỜNG ÁNH SÁNG ===================
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x98c1d9);
-    scene.fog = new THREE.Fog(0xe2c7a8, 42, 135);
+    scene.fog = new THREE.FogExp2(0xe2c7a8, 0.0055);
 
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 220);
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.04, 240);
     camera.rotation.order = 'YXZ';
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     document.body.appendChild(renderer.domElement);
 
-    const hemiLight = new THREE.HemisphereLight(0xfff1d6, 0x6b5344, 0.82);
+    // Tạo Environment Map cho phản chiếu kim loại súng/dao như Source 2
+    (function setupEnvironment() {
+      const envScene = new THREE.Scene();
+      const skyGeo = new THREE.SphereGeometry(50, 24, 16);
+      const skyC = document.createElement('canvas'); skyC.width = 512; skyC.height = 256;
+      const sctx = skyC.getContext('2d');
+      const g = sctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0, '#3a6ea5'); g.addColorStop(0.45, '#89b6d9');
+      g.addColorStop(0.55, '#f6d3a5'); g.addColorStop(1, '#7a634c');
+      sctx.fillStyle = g; sctx.fillRect(0, 0, 512, 256);
+      sctx.fillStyle = '#fff9d6'; sctx.beginPath(); sctx.arc(380, 95, 22, 0, Math.PI * 2); sctx.fill();
+      const skyTex = new THREE.CanvasTexture(skyC);
+      skyTex.encoding = THREE.sRGBEncoding;
+      envScene.add(new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide })));
+
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(envScene, 0.03).texture;
+      scene.background = skyTex;
+      pmrem.dispose();
+    })();
+
+    const hemiLight = new THREE.HemisphereLight(0xfff1d6, 0x6b5344, 0.65);
     scene.add(hemiLight);
-    const dirLight = new THREE.DirectionalLight(0xffe0b2, 0.95);
-    dirLight.position.set(45, 70, 40);
+
+    const dirLight = new THREE.DirectionalLight(0xffe6bd, 1.35);
+    dirLight.position.set(50, 75, 40);
     dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(2048, 2048);
+    dirLight.shadow.camera.left = -68; dirLight.shadow.camera.right = 68;
+    dirLight.shadow.camera.top = 68; dirLight.shadow.camera.bottom = -68;
+    dirLight.shadow.camera.near = 10; dirLight.shadow.camera.far = 190;
+    dirLight.shadow.bias = -0.0005;
     scene.add(dirLight);
 
-    // Tạo Texture thủ công đẹp mắt
-    function makeTex(drawFn, repX = 1, repY = 1) {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 256;
-      drawFn(c.getContext('2d'));
+    function applyGraphicsSetting() {
+      const val = document.getElementById('gfxSelect').value;
+      if (val === 'med') {
+        renderer.setPixelRatio(1);
+        dirLight.shadow.mapSize.set(1024, 1024);
+      } else {
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        dirLight.shadow.mapSize.set(2048, 2048);
+      }
+      if (dirLight.shadow.map) { dirLight.shadow.map.dispose(); dirLight.shadow.map = null; }
+    }
+
+    // =================== TEXTURE ĐỊA HÌNH PBR CHẤT LƯỢNG CAO ===================
+    function makeTex(drawFn, repX = 1, repY = 1, size = 512) {
+      const c = document.createElement('canvas'); c.width = size; c.height = size;
+      drawFn(c.getContext('2d'), size);
       const t = new THREE.CanvasTexture(c);
       t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
       t.repeat.set(repX, repY);
+      t.encoding = THREE.sRGBEncoding;
       return t;
     }
 
-    const cobbleTex = makeTex(ctx => {
-      ctx.fillStyle = '#8b8175'; ctx.fillRect(0, 0, 256, 256);
-      for (let y = 0; y < 256; y += 32) {
-        const off = (y / 32) % 2 === 0 ? 0 : 16;
-        for (let x = -16; x < 256; x += 32) {
-          ctx.fillStyle = ((x + y) % 64 === 0) ? '#9e9487' : '#a89f92';
-          ctx.fillRect(x + off + 2, y + 2, 28, 28);
+    const cobbleTex = makeTex((ctx, S) => {
+      ctx.fillStyle = '#6f665b'; ctx.fillRect(0, 0, S, S);
+      for (let y = 0; y < S; y += 64) {
+        const off = (y / 64) % 2 === 0 ? 0 : 32;
+        for (let x = -32; x < S; x += 64) {
+          const v = 135 + Math.floor(Math.random() * 24);
+          ctx.fillStyle = `rgb(${v}, ${v - 9}, ${v - 20})`;
+          ctx.fillRect(x + off + 3, y + 3, 58, 58);
+          ctx.fillStyle = 'rgba(255,255,255,0.06)';
+          ctx.fillRect(x + off + 3, y + 3, 58, 6);
         }
       }
-    }, 24, 26);
+    }, 22, 24);
 
-    const windowWallTex = makeTex(ctx => {
-      ctx.fillStyle = '#e6cda1'; ctx.fillRect(0, 0, 256, 256);
-      ctx.fillStyle = '#c89b6e'; ctx.fillRect(0, 220, 256, 36);
-      // Cửa sổ kiểu Ý lá sách xanh
-      ctx.fillStyle = '#2c3e50'; ctx.fillRect(92, 46, 72, 110);
-      ctx.fillStyle = '#1f6148'; ctx.fillRect(62, 46, 28, 110); ctx.fillRect(166, 46, 28, 110);
-      ctx.strokeStyle = '#5c3a21'; ctx.lineWidth = 4; ctx.strokeRect(92, 46, 72, 110);
+    const windowWallTex = makeTex((ctx, S) => {
+      ctx.fillStyle = '#e5cba0'; ctx.fillRect(0, 0, S, S);
+      for (let i = 0; i < 600; i++) {
+        ctx.fillStyle = 'rgba(120,90,60,0.04)';
+        ctx.fillRect(Math.random() * S, Math.random() * S, 18, 18);
+      }
+      ctx.fillStyle = '#b98357'; ctx.fillRect(0, S - 56, S, 56);
+      // Cửa sổ vòm Ý + Lá sách xanh
+      ctx.fillStyle = '#1d2d3a'; ctx.fillRect(184, 96, 144, 220);
+      ctx.fillStyle = '#19543e'; ctx.fillRect(126, 96, 54, 220); ctx.fillRect(332, 96, 54, 220);
+      ctx.strokeStyle = '#4e342e'; ctx.lineWidth = 8; ctx.strokeRect(184, 96, 144, 220);
     }, 2, 1);
 
-    const crateTex = makeTex(ctx => {
-      ctx.fillStyle = '#9c6631'; ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = '#5c3a17'; ctx.lineWidth = 14; ctx.strokeRect(7, 7, 242, 242);
-      ctx.beginPath(); ctx.moveTo(14, 14); ctx.lineTo(242, 242); ctx.moveTo(242, 14); ctx.lineTo(14, 242); ctx.stroke();
+    const crateTex = makeTex((ctx, S) => {
+      ctx.fillStyle = '#996530'; ctx.fillRect(0, 0, S, S);
+      ctx.strokeStyle = '#5d3917'; ctx.lineWidth = 26; ctx.strokeRect(13, 13, S - 26, S - 26);
+      ctx.beginPath(); ctx.moveTo(26, 26); ctx.lineTo(S - 26, S - 26); ctx.moveTo(S - 26, 26); ctx.lineTo(26, S - 26); ctx.stroke();
+      ctx.lineWidth = 6;
+      for (let y = 64; y < S; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(S, y); ctx.stroke(); }
     }, 1, 1);
 
-    const awningTex = makeTex(ctx => {
-      for (let x = 0; x < 256; x += 32) {
-        ctx.fillStyle = (x / 32) % 2 === 0 ? '#c0392b' : '#f7f9f9';
-        ctx.fillRect(x, 0, 32, 256);
+    const awningTex = makeTex((ctx, S) => {
+      for (let x = 0; x < S; x += 64) {
+        ctx.fillStyle = (x / 64) % 2 === 0 ? '#b71c1c' : '#f5f5f5';
+        ctx.fillRect(x, 0, 64, S);
       }
     }, 3, 1);
 
-    const roofTex = makeTex(ctx => {
-      ctx.fillStyle = '#a04000'; ctx.fillRect(0, 0, 256, 256);
-      ctx.fillStyle = '#ba4a00';
-      for (let x = 0; x < 256; x += 32) ctx.fillRect(x, 0, 16, 256);
+    const roofTex = makeTex((ctx, S) => {
+      ctx.fillStyle = '#9a3b12'; ctx.fillRect(0, 0, S, S);
+      for (let x = 0; x < S; x += 48) {
+        ctx.fillStyle = '#b84b1a'; ctx.fillRect(x, 0, 24, S);
+        ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x + 24, 0, 6, S);
+      }
     }, 6, 3);
 
     const MATERIALS = {
-      cobble: new THREE.MeshLambertMaterial({ map: cobbleTex }),
-      stone_floor: new THREE.MeshLambertMaterial({ color: 0xc2b5a3 }),
-      stone_step: new THREE.MeshLambertMaterial({ color: 0xafa18d }),
-      wall_cream: new THREE.MeshLambertMaterial({ color: 0xe8d0a7 }),
-      wall_ochre: new THREE.MeshLambertMaterial({ color: 0xd9a86c }),
-      wall_window: new THREE.MeshLambertMaterial({ map: windowWallTex }),
-      terracotta: new THREE.MeshLambertMaterial({ color: 0xb85d3b }),
-      roof_tile: new THREE.MeshLambertMaterial({ map: roofTex }),
-      awning: new THREE.MeshLambertMaterial({ map: awningTex }),
-      crate: new THREE.MeshLambertMaterial({ map: crateTex }),
-      barrel: new THREE.MeshLambertMaterial({ color: 0x6e3b1e }),
-      fruit_red: new THREE.MeshLambertMaterial({ color: 0xc0392b }),
-      fruit_green: new THREE.MeshLambertMaterial({ color: 0x27ae60 }),
-      water: new THREE.MeshLambertMaterial({ color: 0x3498db, transparent: true, opacity: 0.85 }),
+      cobble: new THREE.MeshStandardMaterial({ map: cobbleTex, roughness: 0.88, metalness: 0.05 }),
+      stone_floor: new THREE.MeshStandardMaterial({ color: 0xc2b5a3, roughness: 0.8, metalness: 0.05 }),
+      stone_step: new THREE.MeshStandardMaterial({ color: 0xafa18d, roughness: 0.85 }),
+      wall_cream: new THREE.MeshStandardMaterial({ color: 0xe8d0a7, roughness: 0.9 }),
+      wall_ochre: new THREE.MeshStandardMaterial({ color: 0xd9a86c, roughness: 0.88 }),
+      wall_window: new THREE.MeshStandardMaterial({ map: windowWallTex, roughness: 0.88 }),
+      terracotta: new THREE.MeshStandardMaterial({ color: 0xb85d3b, roughness: 0.82 }),
+      roof_tile: new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.78 }),
+      awning: new THREE.MeshStandardMaterial({ map: awningTex, roughness: 0.9 }),
+      crate: new THREE.MeshStandardMaterial({ map: crateTex, roughness: 0.85 }),
+      barrel: new THREE.MeshStandardMaterial({ color: 0x6e3b1e, roughness: 0.72 }),
+      fruit_red: new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.55 }),
+      fruit_green: new THREE.MeshStandardMaterial({ color: 0x27ae60, roughness: 0.55 }),
+      cypress: new THREE.MeshStandardMaterial({ color: 0x234d20, roughness: 0.92 }),
+      water: new THREE.MeshStandardMaterial({ color: 0x2980b9, roughness: 0.08, metalness: 0.35, transparent: true, opacity: 0.86 }),
       lantern: new THREE.MeshBasicMaterial({ color: 0xffe082 })
     };
 
     const mapMeshes = [];
     ITALY_MAP.BOXES.forEach(b => {
-      const geo = b.type === 'barrel'
-        ? new THREE.CylinderGeometry(b.w * 0.45, b.w * 0.45, b.h, 14)
-        : new THREE.BoxGeometry(b.w, b.h, b.d);
+      let geo;
+      if (b.type === 'barrel') geo = new THREE.CylinderGeometry(b.w * 0.45, b.w * 0.45, b.h, 16);
+      else if (b.type === 'cypress') geo = new THREE.ConeGeometry(b.w * 0.55, b.h, 10);
+      else geo = new THREE.BoxGeometry(b.w, b.h, b.d);
+
       const mesh = new THREE.Mesh(geo, MATERIALS[b.type] || MATERIALS.wall_cream);
       mesh.position.set(b.x, b.y, b.z);
       mesh.receiveShadow = true;
-      mesh.castShadow = (b.type !== 'cobble');
+      mesh.castShadow = (b.type !== 'cobble' && b.type !== 'water');
       scene.add(mesh);
       mapMeshes.push(mesh);
+
+      if (b.type === 'lantern') {
+        const pl = new THREE.PointLight(0xffb74d, 0.7, 16);
+        pl.position.set(b.x, b.y - 0.5, b.z);
+        scene.add(pl);
+      }
     });
 
-    // Vẽ nền Radar Map 1 lần lên offscreen canvas
-    const radarBg = document.createElement('canvas');
-    radarBg.width = 148; radarBg.height = 160;
+    // Nền Radar CS:GO
+    const radarBg = document.createElement('canvas'); radarBg.width = 154; radarBg.height = 168;
     (function buildRadarBg() {
       const ctx = radarBg.getContext('2d');
-      ctx.fillStyle = '#0e141b'; ctx.fillRect(0, 0, 148, 160);
+      ctx.fillStyle = '#0d1219'; ctx.fillRect(0, 0, 154, 168);
       for (const b of ITALY_MAP.BOXES) {
         if (b.type === 'cobble' || b.type === 'stone_floor' || b.type === 'awning' || b.type === 'roof_tile') continue;
-        const rx = ((b.x + 56) / 112) * 148;
-        const rz = ((b.z + 61) / 122) * 160;
-        const rw = (b.w / 112) * 148;
-        const rd = (b.d / 122) * 160;
-        ctx.fillStyle = b.type === 'water' ? '#2980b9' : (b.type === 'crate' || b.type === 'barrel' ? '#8d6e63' : '#546e7a');
+        const rx = ((b.x + 56) / 112) * 154;
+        const rz = ((b.z + 61) / 122) * 168;
+        const rw = (b.w / 112) * 154;
+        const rd = (b.d / 122) * 168;
+        ctx.fillStyle = b.type === 'water' ? '#2471a3' : (b.type === 'crate' || b.type === 'barrel' ? '#795548' : '#3d4f60');
         ctx.fillRect(rx - rw / 2, rz - rd / 2, Math.max(2, rw), Math.max(2, rd));
       }
     })();
 
-    // =================== MÔ HÌNH 3D TỪNG LOẠI VŨ KHÍ ===================
+    // =================== HỆ THỐNG SKIN PBR CS:GO ===================
+    const skinMatCache = {};
+    function getSkinMaterial(skinId) {
+      if (skinMatCache[skinId]) return skinMatCache[skinId];
+
+      let metalness = 0.45, roughness = 0.35;
+      const tex = makeTex((ctx, S) => {
+        if (skinId === 'redline') {
+          ctx.fillStyle = '#14161a'; ctx.fillRect(0, 0, S, S);
+          ctx.fillStyle = '#1d2026';
+          for (let y = 0; y < S; y += 16) for (let x = 0; x < S; x += 16) {
+            if ((x + y) % 32 === 0) ctx.fillRect(x, y, 8, 8);
+          }
+          ctx.fillStyle = '#e53935';
+          ctx.fillRect(0, 180, S, 18); ctx.fillRect(0, 310, S, 12);
+          metalness = 0.35; roughness = 0.42;
+        } else if (skinId === 'asiimov') {
+          ctx.fillStyle = '#f2f4f7'; ctx.fillRect(0, 0, S, S);
+          ctx.fillStyle = '#ff6d00';
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(260, 0); ctx.lineTo(140, S); ctx.lineTo(0, S); ctx.fill();
+          ctx.fillStyle = '#1a1d24';
+          ctx.fillRect(280, 0, 40, S); ctx.fillRect(0, 220, S, 24);
+          metalness = 0.25; roughness = 0.28;
+        } else if (skinId === 'dragon_lore') {
+          const g = ctx.createLinearGradient(0, 0, S, S);
+          g.addColorStop(0, '#d4af37'); g.addColorStop(0.5, '#f9d423'); g.addColorStop(1, '#8b6508');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+          ctx.fillStyle = '#b71c1c';
+          for (let i = 0; i < 9; i++) {
+            ctx.beginPath(); ctx.arc(70 + i * 55, 256 + Math.sin(i) * 90, 42, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.strokeStyle = '#222'; ctx.lineWidth = 10; ctx.strokeRect(20, 20, S - 40, S - 40);
+          metalness = 0.72; roughness = 0.24;
+        } else if (skinId === 'printstream') {
+          ctx.fillStyle = '#f5f7fa'; ctx.fillRect(0, 0, S, S);
+          ctx.fillStyle = '#161920'; ctx.fillRect(0, 0, S, 130); ctx.fillRect(0, 380, S, 132);
+          ctx.fillStyle = '#ff80ab'; ctx.fillRect(100, 145, 90, 10);
+          ctx.fillStyle = '#00e5ff'; ctx.fillRect(260, 355, 110, 10);
+          metalness = 0.35; roughness = 0.18;
+        } else if (skinId === 'hyper_beast') {
+          const g = ctx.createLinearGradient(0, 0, S, S);
+          g.addColorStop(0, '#00e5ff'); g.addColorStop(0.35, '#d500f9');
+          g.addColorStop(0.7, '#ff3d00'); g.addColorStop(1, '#76ff03');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+          ctx.fillStyle = '#111';
+          for (let i = 0; i < 16; i++) {
+            ctx.beginPath(); ctx.moveTo(i * 40, 0); ctx.lineTo(i * 40 + 25, S); ctx.lineTo(i * 40 + 10, S); ctx.fill();
+          }
+          metalness = 0.35; roughness = 0.3;
+        } else if (skinId === 'blaze') {
+          const g = ctx.createLinearGradient(0, 0, S, 0);
+          g.addColorStop(0, '#14161a'); g.addColorStop(0.55, '#222');
+          g.addColorStop(0.8, '#ff5722'); g.addColorStop(1, '#ffeb3b');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+          metalness = 0.78; roughness = 0.2;
+        } else if (skinId === 'fade') {
+          const g = ctx.createLinearGradient(0, 0, S, S);
+          g.addColorStop(0, '#ffd54f'); g.addColorStop(0.45, '#ff4081'); g.addColorStop(1, '#651fff');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+          metalness = 0.92; roughness = 0.14;
+        } else if (skinId === 'ruby') {
+          const g = ctx.createLinearGradient(0, 0, S, S);
+          g.addColorStop(0, '#7b001c'); g.addColorStop(0.5, '#ff1744'); g.addColorStop(1, '#4a0010');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+          metalness = 0.94; roughness = 0.12;
+        } else {
+          // Gold 24K
+          const g = ctx.createLinearGradient(0, 0, S, S);
+          g.addColorStop(0, '#d4af37'); g.addColorStop(0.5, '#fff1a8'); g.addColorStop(1, '#aa7c11');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+          metalness = 0.92; roughness = 0.18;
+        }
+      }, 1, 1);
+
+      const mat = new THREE.MeshStandardMaterial({ map: tex, metalness, roughness });
+      skinMatCache[skinId] = mat;
+      return mat;
+    }
+
+    // =================== VŨ KHÍ 3D CHI TIẾT + GĂNG TAY CHIẾN THUẬT ===================
     const gunGroup = new THREE.Group();
-    const muzzleFlash = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffdd44 }));
+    const muzzleFlash = new THREE.Mesh(
+      new THREE.SphereGeometry(0.08, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffe066 })
+    );
     muzzleFlash.visible = false;
-    gunGroup.position.set(0.24, -0.22, -0.38);
+    gunGroup.position.set(0.22, -0.22, -0.38);
     camera.add(gunGroup);
     scene.add(camera);
 
+    function addHandsToViewmodel(isPistolOrKnife) {
+      const sleeveCol = myTeam === 'CT' ? 0x1b3b5a : 0x5c4a36;
+      const gloveCol = myTeam === 'CT' ? 0x1c2026 : 0x3b2f26;
+      const sleeveMat = new THREE.MeshStandardMaterial({ color: sleeveCol, roughness: 0.85 });
+      const gloveMat = new THREE.MeshStandardMaterial({ color: gloveCol, roughness: 0.7 });
+
+      // Tay phải cầm báng
+      const rArm = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.075, 0.34), sleeveMat);
+      rArm.position.set(0.06, -0.14, 0.24); rArm.rotation.set(0.2, -0.2, 0);
+      const rGlove = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.1), gloveMat);
+      rGlove.position.set(0.01, -0.08, 0.08);
+      gunGroup.add(rArm, rGlove);
+
+      // Tay trái đỡ thân súng
+      if (!isPistolOrKnife) {
+        const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.36), sleeveMat);
+        lArm.position.set(-0.16, -0.15, 0.06); lArm.rotation.set(0.25, 0.45, 0);
+        const lGlove = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.065, 0.1), gloveMat);
+        lGlove.position.set(-0.04, -0.05, -0.13);
+        gunGroup.add(lArm, lGlove);
+      }
+    }
+
     function rebuildGunViewmodel(itemId) {
       while (gunGroup.children.length > 0) gunGroup.remove(gunGroup.children[0]);
-      const darkMat = new THREE.MeshLambertMaterial({ color: 0x22262e });
-      const woodMat = new THREE.MeshLambertMaterial({ color: 0x7e4a21 });
-      const silverMat = new THREE.MeshLambertMaterial({ color: 0xd0d7de });
-      const awpMat = new THREE.MeshLambertMaterial({ color: 0x3b5323 });
+      const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1d2026, metalness: 0.75, roughness: 0.32 });
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xd0d7de, metalness: 0.9, roughness: 0.18 });
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x7a441e, roughness: 0.65 });
+      const lensMat = new THREE.MeshStandardMaterial({ color: 0x00b0ff, metalness: 0.9, roughness: 0.05 });
+
+      const skinKey = skinLoadout[itemId] || 'redline';
+      const skinMat = getSkinMaterial(skinKey);
 
       if (itemId === 'knife') {
-        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.16), darkMat);
-        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.045, 0.22), silverMat);
-        blade.position.set(0, 0.01, -0.18);
-        gunGroup.add(handle, blade);
+        // Dao KARAMBIT chuẩn CS:GO (lưỡi cong + vòng xỏ ngón)
+        const bladeShape = new THREE.Shape();
+        bladeShape.moveTo(0, 0);
+        bladeShape.quadraticCurveTo(0.03, 0.11, -0.04, 0.20);
+        bladeShape.quadraticCurveTo(-0.01, 0.10, -0.025, 0);
+        const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2 });
+        const blade = new THREE.Mesh(bladeGeo, skinMat);
+        blade.rotation.set(-Math.PI / 2.2, 0, Math.PI);
+        blade.position.set(0.01, 0.02, -0.06);
+
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.038, 0.13), darkMetal);
+        handle.position.set(0, -0.01, 0.02);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.005, 8, 18), chromeMat);
+        ring.rotation.y = Math.PI / 2; ring.position.set(0, -0.01, 0.095);
+
+        gunGroup.add(blade, handle, ring);
+        addHandsToViewmodel(true);
       } else if (itemId && itemId.startsWith('grenade_')) {
         const gColor = itemId === 'grenade_he' ? 0x2e7d32 : (itemId === 'grenade_flash' ? 0x1565c0 : 0x78909c);
-        const body = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), new THREE.MeshLambertMaterial({ color: gColor }));
-        gunGroup.add(body);
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.062, 14, 14), new THREE.MeshStandardMaterial({ color: gColor, metalness: 0.4, roughness: 0.4 }));
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.03, 10), chromeMat);
+        cap.position.y = 0.065;
+        gunGroup.add(body, cap);
+        addHandsToViewmodel(true);
       } else if (itemId === 'pistol_usp' || itemId === 'pistol_deagle') {
-        const slide = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.065, 0.26), itemId === 'pistol_deagle' ? silverMat : darkMat);
-        const grip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 0.07), darkMat);
-        grip.position.set(0, -0.07, 0.08);
-        muzzleFlash.position.set(0, 0.02, -0.16);
-        gunGroup.add(slide, grip, muzzleFlash);
+        const isDeagle = itemId === 'pistol_deagle';
+        const slide = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.058, isDeagle ? 0.28 : 0.22), isDeagle ? skinMat : darkMetal);
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.035, isDeagle ? 0.26 : 0.2), darkMetal);
+        frame.position.set(0, -0.035, 0);
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.11, 0.065), darkMetal);
+        grip.position.set(0, -0.085, 0.07); grip.rotation.x = -0.22;
+        gunGroup.add(slide, frame, grip, muzzleFlash);
+
+        if (!isDeagle) {
+          const supp = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.16, 12), skinMat);
+          supp.rotation.x = Math.PI / 2; supp.position.set(0, 0.005, -0.18);
+          gunGroup.add(supp);
+          muzzleFlash.position.set(0, 0.01, -0.28);
+        } else {
+          muzzleFlash.position.set(0, 0.01, -0.18);
+        }
+        addHandsToViewmodel(true);
       } else if (itemId === 'sniper_awp') {
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.55), awpMat);
-        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.48, 8), darkMat);
-        barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.02, -0.42);
-        const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.025, 0.24, 10), darkMat);
-        scope.rotation.x = Math.PI / 2; scope.position.set(0, 0.08, -0.05);
-        muzzleFlash.position.set(0, 0.02, -0.66);
-        gunGroup.add(body, barrel, scope, muzzleFlash);
+        const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.085, 0.56), skinMat);
+        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.018, 0.48, 12), darkMetal);
+        barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.02, -0.44);
+        const scopeTube = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.26, 12), darkMetal);
+        scopeTube.rotation.x = Math.PI / 2; scopeTube.position.set(0, 0.078, -0.04);
+        const scopeBell = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.024, 0.07, 12), darkMetal);
+        scopeBell.rotation.x = Math.PI / 2; scopeBell.position.set(0, 0.078, -0.18);
+        const lens = new THREE.Mesh(new THREE.CircleGeometry(0.028, 12), lensMat);
+        lens.position.set(0, 0.078, -0.216); lens.rotation.y = Math.PI;
+        const mag = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.08, 0.09), darkMetal);
+        mag.position.set(0, -0.07, -0.02);
+
+        muzzleFlash.position.set(0, 0.02, -0.70);
+        gunGroup.add(chassis, barrel, scopeTube, scopeBell, lens, mag, muzzleFlash);
+        addHandsToViewmodel(false);
+      } else if (itemId === 'rifle_ak') {
+        const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.082, 0.34), skinMat);
+        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.32, 10), darkMetal);
+        barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.015, -0.31);
+        const handguard = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.065, 0.22), skinMat);
+        handguard.position.set(0, -0.005, -0.21);
+        const stock = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.09, 0.22), woodMat);
+        stock.position.set(0, -0.02, 0.24);
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.1, 0.055), darkMetal);
+        grip.position.set(0, -0.08, 0.09); grip.rotation.x = -0.25;
+
+        // Băng đạn cong AK-47
+        const magShape = new THREE.Shape();
+        magShape.moveTo(0, 0); magShape.lineTo(0.065, 0);
+        magShape.quadraticCurveTo(0.08, -0.1, 0.12, -0.18);
+        magShape.lineTo(0.055, -0.19);
+        magShape.quadraticCurveTo(0.02, -0.1, 0, 0);
+        const magGeo = new THREE.ExtrudeGeometry(magShape, { depth: 0.036, bevelEnabled: false });
+        const mag = new THREE.Mesh(magGeo, darkMetal);
+        mag.rotation.y = Math.PI / 2; mag.position.set(-0.018, -0.03, -0.02);
+
+        muzzleFlash.position.set(0, 0.015, -0.49);
+        gunGroup.add(receiver, barrel, handguard, stock, grip, mag, muzzleFlash);
+        addHandsToViewmodel(false);
       } else {
-        const isAK = (itemId === 'rifle_ak');
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.095, 0.48), isAK ? darkMat : darkMat);
-        const front = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.08, 0.24), isAK ? woodMat : darkMat);
-        front.position.set(0, -0.01, -0.15);
-        const mag = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.16, 0.07), isAK ? woodMat : darkMat);
-        mag.position.set(0, -0.12, -0.05); mag.rotation.x = 0.2;
-        muzzleFlash.position.set(0, 0.02, -0.35);
-        gunGroup.add(body, front, mag, muzzleFlash);
+        // M4A1-S / P90 / Shotgun
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.088, 0.42), skinMat);
+        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.26, 12), darkMetal);
+        barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.012, -0.32);
+        const optic = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.1), darkMetal);
+        optic.position.set(0, 0.065, 0.02);
+        const glass = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.024, 0.005), lensMat);
+        glass.position.set(0, 0.065, -0.032);
+        const mag = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.15, 0.065), darkMetal);
+        mag.position.set(0, -0.11, -0.04);
+
+        muzzleFlash.position.set(0, 0.012, -0.47);
+        gunGroup.add(body, barrel, optic, glass, mag, muzzleFlash);
+        addHandsToViewmodel(false);
       }
     }
 
@@ -746,47 +1065,35 @@
     function switchSlot(slot) {
       if (slot === 1 && !player.primary) return;
       if (slot === 4) {
-        const order = ['he', 'flash', 'smoke'];
-        const avail = order.filter(k => player.grenades[k] > 0);
+        const avail = ['he', 'flash', 'smoke'].filter(k => player.grenades[k] > 0);
         if (avail.length === 0) return;
-        if (activeSlot === 4) {
-          const idx = avail.indexOf(activeGrenadeType);
-          activeGrenadeType = avail[(idx + 1) % avail.length];
-        } else {
-          activeGrenadeType = avail[0];
-        }
+        activeGrenadeType = (activeSlot === 4) ? avail[(avail.indexOf(activeGrenadeType) + 1) % avail.length] : avail[0];
       }
-      activeSlot = slot;
-      isReloading = false;
-      setSniperZoom(0);
+      activeSlot = slot; isReloading = false; inspectTime = 0; setSniperZoom(0);
       rebuildGunViewmodel(getActiveWeaponId());
       updateHUD();
     }
 
     function setSniperZoom(lvl) {
       zoomLevel = lvl;
-      camera.fov = lvl === 0 ? 75 : (lvl === 1 ? 32 : 14);
+      camera.fov = lvl === 0 ? 75 : (lvl === 1 ? 30 : 12);
       camera.updateProjectionMatrix();
       document.getElementById('sniperScope').style.display = lvl > 0 ? 'block' : 'none';
       document.getElementById('crosshair').style.display = lvl > 0 ? 'none' : 'block';
       gunGroup.visible = (lvl === 0);
     }
 
-    // =================== VẬT LÝ DI CHUYỂN & VA CHẠM ===================
+    // =================== VẬT LÝ & VA CHẠM ===================
     const keys = {};
-    let lastShotTime = 0, isMouseDown = false, isReloading = false, gunRecoil = 0;
+    let lastShotTime = 0, isMouseDown = false, isReloading = false, gunRecoil = 0, inspectTime = 0;
+    let swayX = 0, swayY = 0, bobPhase = 0;
 
     function getGroundHeight(px, py, pz) {
-      let maxGround = 0;
-      const r = 0.45;
+      let maxGround = 0; const r = 0.45;
       for (const b of ITALY_MAP.BOXES) {
-        if (b.type === 'awning' || b.type === 'roof_tile' || b.type === 'lantern') continue;
-        const minX = b.x - b.w / 2, maxX = b.x + b.w / 2;
-        const minZ = b.z - b.d / 2, maxZ = b.z + b.d / 2;
-        const maxY = b.y + b.h / 2;
-        if (px + r > minX && px - r < maxX && pz + r > minZ && pz - r < maxZ) {
-          if (maxY <= py + 0.65 && maxY > maxGround) maxGround = maxY;
-        }
+        if (b.type === 'awning' || b.type === 'roof_tile' || b.type === 'lantern' || b.type === 'cypress') continue;
+        const minX = b.x - b.w / 2, maxX = b.x + b.w / 2, minZ = b.z - b.d / 2, maxZ = b.z + b.d / 2, maxY = b.y + b.h / 2;
+        if (px + r > minX && px - r < maxX && pz + r > minZ && pz - r < maxZ && maxY <= py + 0.65 && maxY > maxGround) maxGround = maxY;
       }
       return maxGround;
     }
@@ -794,37 +1101,33 @@
     function collidesWall(px, py, pz) {
       const r = 0.45;
       for (const b of ITALY_MAP.BOXES) {
-        if (b.type === 'awning' || b.type === 'roof_tile' || b.type === 'lantern') continue;
-        const minX = b.x - b.w / 2, maxX = b.x + b.w / 2;
-        const minY = b.y - b.h / 2, maxY = b.y + b.h / 2;
-        const minZ = b.z - b.d / 2, maxZ = b.z + b.d / 2;
+        if (b.type === 'awning' || b.type === 'roof_tile' || b.type === 'lantern' || b.type === 'cypress') continue;
+        const minX = b.x - b.w / 2, maxX = b.x + b.w / 2, minY = b.y - b.h / 2, maxY = b.y + b.h / 2, minZ = b.z - b.d / 2, maxZ = b.z + b.d / 2;
         if (maxY <= py + 0.65 || minY >= py + 1.75) continue;
         if (px + r > minX && px - r < maxX && pz + r > minZ && pz - r < maxZ) return true;
       }
       return false;
     }
 
-    // =================== MÔ HÌNH NGƯỜI CHƠI KHÁC ===================
+    // =================== MÔ HÌNH NGƯỜI CHƠI ===================
     const remoteMeshes = {};
     function createPlayerMesh(pData) {
       const group = new THREE.Group();
-      const color = pData.team === 'CT' ? 0x1f618d : 0xb03a2e;
-      const legs = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.75, 0.4), new THREE.MeshLambertMaterial({ color: 0x24303c }));
-      legs.position.y = 0.375; legs.userData = { playerId: pData.id, part: 'body' };
+      const color = pData.team === 'CT' ? 0x1b4f72 : 0x922b21;
+      const legs = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.75, 0.38), new THREE.MeshStandardMaterial({ color: 0x1e272e, roughness: 0.85 }));
+      legs.position.y = 0.375; legs.castShadow = true; legs.userData = { playerId: pData.id, part: 'body' };
 
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.75, 0.42), new THREE.MeshLambertMaterial({ color }));
-      body.position.y = 1.125; body.userData = { playerId: pData.id, part: 'body' };
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.75, 0.4), new THREE.MeshStandardMaterial({ color, roughness: 0.75 }));
+      body.position.y = 1.125; body.castShadow = true; body.userData = { playerId: pData.id, part: 'body' };
 
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), new THREE.MeshLambertMaterial({ color: 0xf0c29e }));
-      head.position.y = 1.71; head.userData = { playerId: pData.id, part: 'head' };
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), new THREE.MeshStandardMaterial({ color: 0xedc19e, roughness: 0.65 }));
+      head.position.y = 1.71; head.castShadow = true; head.userData = { playerId: pData.id, part: 'head' };
 
-      const canvas = document.createElement('canvas');
-      canvas.width = 256; canvas.height = 64;
-      const ctx = canvas.getContext('2d');
-      ctx.font = 'bold 28px Arial'; ctx.textAlign = 'center';
+      const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+      const ctx = c.getContext('2d'); ctx.font = 'bold 28px Arial'; ctx.textAlign = 'center';
       ctx.fillStyle = pData.team === 'CT' ? '#5dade2' : '#f5b041';
       ctx.fillText(pData.name, 128, 40);
-      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas) }));
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) }));
       sprite.position.set(0, 2.35, 0); sprite.scale.set(2.2, 0.55, 1);
 
       group.add(legs, body, head, sprite);
@@ -833,41 +1136,53 @@
 
       remoteMeshes[pData.id] = {
         group, hitMeshes: [head, body, legs],
-        targetPos: new THREE.Vector3(pData.x, pData.y, pData.z),
-        targetYaw: pData.yaw || 0
+        targetPos: new THREE.Vector3(pData.x, pData.y, pData.z), targetYaw: pData.yaw || 0
       };
     }
 
-    // =================== LỰU ĐẠN 3D VẬT LÝ ===================
-    const activeGrenades = []; // { id, mesh, pos, vel, type, isMine, timer }
-    const activeSmokes = [];
+    // =================== LỰU ĐẠN & VẾT ĐẠN ===================
+    const activeGrenades = [];
+    function spawnImpact(point, normal, isBlood) {
+      if (normal) {
+        const decal = new THREE.Mesh(
+          new THREE.CircleGeometry(0.055, 6),
+          new THREE.MeshBasicMaterial({ color: isBlood ? 0x8b0000 : 0x111111, side: THREE.DoubleSide })
+        );
+        decal.position.copy(point).add(normal.clone().multiplyScalar(0.02));
+        decal.lookAt(point.clone().add(normal));
+        scene.add(decal);
+        setTimeout(() => { scene.remove(decal); decal.geometry.dispose(); decal.material.dispose(); }, 6000);
+      }
+      for (let i = 0; i < 4; i++) {
+        const sp = new THREE.Mesh(
+          new THREE.BoxGeometry(0.04, 0.04, 0.04),
+          new THREE.MeshBasicMaterial({ color: isBlood ? 0xc0392b : 0xffd54f })
+        );
+        sp.position.copy(point);
+        scene.add(sp);
+        const vx = (Math.random() - 0.5) * 3, vy = Math.random() * 2.5, vz = (Math.random() - 0.5) * 3;
+        let t = 0;
+        const iv = setInterval(() => {
+          t += 16; sp.position.x += vx * 0.016; sp.position.y += vy * 0.016; sp.position.z += vz * 0.016;
+          if (t > 160) { clearInterval(iv); scene.remove(sp); sp.geometry.dispose(); sp.material.dispose(); }
+        }, 16);
+      }
+    }
 
     socket.on('grenadeSpawned', ({ granId, granType, origin, velocity }) => {
       const col = granType === 'he' ? 0x2e7d32 : (granType === 'flash' ? 0x1e88e5 : 0xb0bec5);
-      const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshLambertMaterial({ color: col }));
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshStandardMaterial({ color: col, metalness: 0.4, roughness: 0.3 }));
       mesh.position.set(origin.x, origin.y, origin.z);
       scene.add(mesh);
-
-      activeGrenades.push({
-        id: granId, mesh, type: granType,
-        pos: new THREE.Vector3(origin.x, origin.y, origin.z),
-        vel: new THREE.Vector3(velocity.x, velocity.y, velocity.z),
-        isMine: true, // Chỉ người ném báo nổ khi hết 1.8s
-        life: 1.8
-      });
+      activeGrenades.push({ id: granId, mesh, type: granType, pos: new THREE.Vector3(origin.x, origin.y, origin.z), vel: new THREE.Vector3(velocity.x, velocity.y, velocity.z), life: 1.8 });
     });
 
-    // Chỉnh lại: chỉ ownerId mới gửi detonate, nhưng trên client ta kiểm tra đơn giản bằng cách gắn tag owner hoặc server đã check ownerId
     socket.on('grenadeEffect', ({ granType, pos }) => {
       const p = new THREE.Vector3(pos.x, pos.y, pos.z);
       if (granType === 'he') {
         playExplosionSound();
-        const sphere = new THREE.Mesh(
-          new THREE.SphereGeometry(3.2, 12, 12),
-          new THREE.MeshBasicMaterial({ color: 0xff6f00, transparent: true, opacity: 0.85 })
-        );
-        sphere.position.copy(p);
-        scene.add(sphere);
+        const sphere = new THREE.Mesh(new THREE.SphereGeometry(3.4, 14, 14), new THREE.MeshBasicMaterial({ color: 0xff6f00, transparent: true, opacity: 0.85 }));
+        sphere.position.copy(p); scene.add(sphere);
         setTimeout(() => scene.remove(sphere), 240);
       } else if (granType === 'flash') {
         playExplosionSound();
@@ -875,34 +1190,30 @@
         if (dist < 24) {
           const toFlash = p.clone().sub(camera.position).normalize();
           const look = new THREE.Vector3(0, 0, -1).applyEuler(camera.rotation);
-          const facing = toFlash.dot(look);
-          if (facing > 0.1 || dist < 6) {
+          if (toFlash.dot(look) > 0.1 || dist < 6) {
             const fo = document.getElementById('flashOverlay');
-            fo.style.transition = 'none';
-            fo.style.opacity = Math.min(1, (1 - dist / 24) + 0.35);
+            fo.style.transition = 'none'; fo.style.opacity = Math.min(1, (1 - dist / 24) + 0.35);
             playTone(2200, 0.8);
             setTimeout(() => { fo.style.transition = 'opacity 2.2s ease'; fo.style.opacity = 0; }, 300);
           }
         }
       } else if (granType === 'smoke') {
-        const smokeGroup = new THREE.Group();
-        const sMat = new THREE.MeshLambertMaterial({ color: 0xcfd8dc, transparent: true, opacity: 0.82 });
+        const sg = new THREE.Group();
+        const sMat = new THREE.MeshStandardMaterial({ color: 0xcfd8dc, roughness: 1, transparent: true, opacity: 0.84 });
         for (let i = 0; i < 12; i++) {
           const s = new THREE.Mesh(new THREE.SphereGeometry(1.7 + Math.random() * 1.1, 10, 10), sMat);
           s.position.set((Math.random() - 0.5) * 3.8, 0.8 + Math.random() * 2.2, (Math.random() - 0.5) * 3.8);
-          smokeGroup.add(s);
+          sg.add(s);
         }
-        smokeGroup.position.copy(p);
-        scene.add(smokeGroup);
-        setTimeout(() => scene.remove(smokeGroup), 12000);
+        sg.position.copy(p); scene.add(sg);
+        setTimeout(() => scene.remove(sg), 12000);
       }
     });
 
     // =================== SOCKET EVENTS ===================
     socket.on('initGame', ({ selfId: sid, room }) => {
       selfId = sid; roomPlayers = room.players;
-      const me = roomPlayers[selfId];
-      myTeam = me.team;
+      const me = roomPlayers[selfId]; myTeam = me.team;
       player.x = me.x; player.y = me.y; player.z = me.z; player.yaw = me.yaw;
       player.hp = me.hp; player.armor = me.armor; player.money = me.money; player.alive = true;
 
@@ -911,8 +1222,7 @@
       document.getElementById('scoreCT').textContent = room.scores.CT;
       document.getElementById('scoreT').textContent = room.scores.T;
       updateMatchTimer(room.timeLeft);
-      switchSlot(2);
-      updateHUD();
+      switchSlot(2); updateHUD();
 
       document.getElementById('lobby').style.display = 'none';
       document.getElementById('hud').style.display = 'block';
@@ -939,66 +1249,49 @@
     });
 
     socket.on('inventoryUpdate', (inv) => {
-      const prevPrim = player.primary;
-      const prevSec = player.secondary;
-      player.money = inv.money;
-      player.hp = inv.hp;
-      player.armor = inv.armor;
-      player.hasHelmet = inv.hasHelmet;
-      player.primary = inv.primary;
-      player.secondary = inv.secondary;
-      player.grenades = inv.grenades;
+      const prevPrim = player.primary, prevSec = player.secondary;
+      player.money = inv.money; player.hp = inv.hp; player.armor = inv.armor; player.hasHelmet = inv.hasHelmet;
+      player.primary = inv.primary; player.secondary = inv.secondary; player.grenades = inv.grenades;
 
       if (inv.itemId && WEAPON_STATS[inv.itemId]) {
         const st = WEAPON_STATS[inv.itemId];
         player.ammoState[inv.itemId] = { ammo: st.max, reserve: st.resMax };
       }
       if (inv.itemId === 'ammo_refill') {
-        for (const k in player.ammoState) {
-          if (WEAPON_STATS[k]) player.ammoState[k] = { ammo: WEAPON_STATS[k].max, reserve: WEAPON_STATS[k].resMax };
-        }
+        for (const k in player.ammoState) if (WEAPON_STATS[k]) player.ammoState[k] = { ammo: WEAPON_STATS[k].max, reserve: WEAPON_STATS[k].resMax };
       }
       if (inv.primary && inv.primary !== prevPrim) switchSlot(1);
       else if (inv.secondary !== prevSec) switchSlot(2);
 
       document.getElementById('shopMsg').textContent = '✅ Đã mua & trang bị thành công!';
-      playTone(880, 0.08);
-      updateHUD();
+      playTone(880, 0.08); updateHUD();
     });
 
-    socket.on('shopMsg', ({ msg }) => {
-      document.getElementById('shopMsg').textContent = '⚠️ ' + msg;
-    });
-
+    socket.on('shopMsg', ({ msg }) => { document.getElementById('shopMsg').textContent = '⚠️ ' + msg; });
     socket.on('bulletTracers', ({ origin, tracers }) => {
       tracers.forEach(end => drawTracer(new THREE.Vector3(origin.x, origin.y, origin.z), new THREE.Vector3(end.x, end.y, end.z)));
     });
 
     socket.on('hitConfirm', ({ isHeadshot }) => {
-      const ch = document.getElementById('crosshair');
-      ch.classList.add('hitmarker');
+      const ch = document.getElementById('crosshair'); ch.classList.add('hitmarker');
       setTimeout(() => ch.classList.remove('hitmarker'), 120);
       if (isHeadshot) playTone(1450, 0.14);
     });
 
     socket.on('tookDamage', ({ hp, armor }) => {
-      player.hp = hp; player.armor = armor;
-      updateHUD();
-      const df = document.getElementById('damageFlash');
-      df.style.display = 'block';
+      player.hp = hp; player.armor = armor; updateHUD();
+      const df = document.getElementById('damageFlash'); df.style.display = 'block';
       setTimeout(() => df.style.display = 'none', 180);
     });
 
     socket.on('moneyUpdate', ({ money, streak, isHeadshot }) => {
-      player.money = money;
-      updateHUD();
+      player.money = money; updateHUD();
       const kb = document.getElementById('killBanner');
-      let label = isHeadshot ? '🎯 HEADSHOT!' : '💀 ĐÃ HẠ GỤC!';
+      let label = isHeadshot ? '🎯 HEADSHOT!' : '💀 ELIMINATED!';
       if (streak === 2) label = '🔥 DOUBLE KILL!';
       else if (streak === 3) label = '⚡ MULTI KILL!';
-      else if (streak >= 4) label = '👑 UNSTOPPABLE! (' + streak + ')';
-      kb.textContent = label;
-      kb.style.display = 'block';
+      else if (streak >= 4) label = '👑 GODLIKE! (' + streak + ')';
+      kb.textContent = label; kb.style.display = 'block';
       playTone(isHeadshot ? 1600 : 1050, 0.2);
       setTimeout(() => kb.style.display = 'none', 2000);
     });
@@ -1008,17 +1301,16 @@
       document.getElementById('scoreT').textContent = d.scores.T;
       if (d.victimId === selfId) {
         player.alive = false; player.hp = 0; player.armor = 0; player.hasHelmet = false;
-        setSniperZoom(0);
-        toggleBuyMenu(false);
-        updateHUD();
+        setSniperZoom(0); toggleBuyMenu(false); updateHUD();
         document.getElementById('respawnBanner').style.display = 'block';
       }
       const kf = document.getElementById('killFeed');
       const div = document.createElement('div');
-      div.className = 'kf-item';
-      const kc = d.killerTeam === 'CT' ? '#5dade2' : '#f5b041';
-      const vc = d.victimTeam === 'CT' ? '#5dade2' : '#f5b041';
-      div.innerHTML = `<b style="color:${kc}">${d.killerName}</b> [${d.weapon.replace('rifle_','').replace('pistol_','').toUpperCase()}] ${d.isHeadshot ? '🎯' : ''} <b style="color:${vc}">${d.victimName}</b>`;
+      const isMine = (d.killerId === selfId || d.victimId === selfId);
+      div.className = 'kf-item' + (isMine ? ' kf-mine' : '');
+      const kc = d.killerTeam === 'CT' ? '#85c1e9' : '#f8c471';
+      const vc = d.victimTeam === 'CT' ? '#85c1e9' : '#f8c471';
+      div.innerHTML = `<b style="color:${kc}">${d.killerName}</b> <span style="color:#aaa">[${d.weapon.replace('rifle_','').replace('pistol_','').replace('sniper_','').toUpperCase()}]</span> ${d.isHeadshot ? '🎯' : ''} <b style="color:${vc}">${d.victimName}</b>`;
       kf.prepend(div);
       setTimeout(() => div.remove(), 5000);
     });
@@ -1028,9 +1320,7 @@
       if (p.id === selfId) {
         player.x = p.x; player.y = p.y; player.z = p.z; player.yaw = p.yaw; player.pitch = 0;
         player.hp = 100; player.alive = true; player.money = p.money;
-        for (const k in player.ammoState) {
-          if (WEAPON_STATS[k]) player.ammoState[k] = { ammo: WEAPON_STATS[k].max, reserve: WEAPON_STATS[k].resMax };
-        }
+        for (const k in player.ammoState) if (WEAPON_STATS[k]) player.ammoState[k] = { ammo: WEAPON_STATS[k].max, reserve: WEAPON_STATS[k].resMax };
         document.getElementById('respawnBanner').style.display = 'none';
         updateHUD();
       } else if (remoteMeshes[p.id]) {
@@ -1043,7 +1333,7 @@
     socket.on('timeUpdate', updateMatchTimer);
 
     socket.on('matchEnded', ({ winner, scores }) => {
-      const title = winner === 'DRAW' ? 'TRẬN ĐẤU HÒA!' : (winner === 'CT' ? 'ĐỘI CT (GLOBAL RISK) THẮNG!' : 'ĐỘI T (BLACK LIST) THẮNG!');
+      const title = winner === 'DRAW' ? 'TRẬN ĐẤU HÒA!' : (winner === 'CT' ? 'COUNTER-TERRORISTS WIN!' : 'TERRORISTS WIN!');
       document.getElementById('matchWinTitle').textContent = title;
       document.getElementById('matchWinScore').textContent = `Tỷ số: CT (${scores.CT}) - (${scores.T}) T`;
       document.getElementById('matchBanner').style.display = 'block';
@@ -1066,8 +1356,7 @@
           player.grenades = { he: 0, flash: 0, smoke: 0 };
           player.ammoState = { pistol_usp: { ammo: 12, reserve: 48 } };
           player.alive = true;
-          switchSlot(2);
-          updateHUD();
+          switchSlot(2); updateHUD();
         } else if (remoteMeshes[id]) {
           remoteMeshes[id].targetPos.set(players[id].x, players[id].y, players[id].z);
           remoteMeshes[id].group.visible = true;
@@ -1076,12 +1365,10 @@
     });
 
     function updateMatchTimer(sec) {
-      const m = Math.floor(Math.max(0, sec) / 60);
-      const s = Math.max(0, sec) % 60;
+      const m = Math.floor(Math.max(0, sec) / 60), s = Math.max(0, sec) % 60;
       document.getElementById('matchTimer').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
 
-    // =================== CỬA HÀNG & HUD ===================
     function buy(itemId) { socket.emit('buyItem', itemId); }
 
     function toggleBuyMenu(force) {
@@ -1090,7 +1377,7 @@
       document.getElementById('buyMenu').style.display = isShopOpen ? 'flex' : 'none';
       if (isShopOpen) {
         document.getElementById('shopMoney').textContent = player.money;
-        document.getElementById('shopMsg').textContent = 'Chọn vật phẩm để trang bị ngay!';
+        document.getElementById('shopMsg').textContent = 'Chọn vũ khí, lựu đạn hoặc giáp để trang bị!';
         if (document.pointerLockElement) document.exitPointerLock();
       } else {
         renderer.domElement.requestPointerLock();
@@ -1101,61 +1388,54 @@
       document.getElementById('hpVal').textContent = player.hp;
       document.getElementById('hpBar').style.width = player.hp + '%';
       document.getElementById('apVal').textContent = player.armor;
-      document.getElementById('apBar').style.width = player.armor + '%';
       document.getElementById('helmetIcon').textContent = player.hasHelmet ? ' 🪖' : '';
       document.getElementById('moneyVal').textContent = player.money;
       document.getElementById('shopMoney').textContent = player.money;
 
-      document.getElementById('slot1Name').textContent = player.primary ? WEAPON_STATS[player.primary].name : 'Trống';
-      document.getElementById('slot2Name').textContent = WEAPON_STATS[player.secondary].name;
+      document.getElementById('stack1').textContent = '[1] ' + (player.primary ? WEAPON_STATS[player.primary].name : 'Trống');
+      document.getElementById('stack2').textContent = '[2] ' + WEAPON_STATS[player.secondary].name;
       const totalGran = player.grenades.he + player.grenades.flash + player.grenades.smoke;
-      document.getElementById('slot4Name').textContent = totalGran > 0 ? `${activeGrenadeType.toUpperCase()} (${player.grenades[activeGrenadeType]})` : '0 Bom';
-
-      [1, 2, 3, 4].forEach(s => document.getElementById('slot' + s).classList.toggle('active', activeSlot === s));
+      document.getElementById('stack4').textContent = `[4] ` + (totalGran > 0 ? `${activeGrenadeType.toUpperCase()} (${player.grenades[activeGrenadeType]})` : '0 Bom');
+      [1, 2, 3, 4].forEach(s => document.getElementById('stack' + s).classList.toggle('active', activeSlot === s));
 
       const wId = getActiveWeaponId();
       if (activeSlot === 4) {
-        const names = { he: 'Lựu đạn nổ (HE)', flash: 'Bom mù (Flash)', smoke: 'Bom khói (Smoke)' };
+        const names = { he: 'HE Grenade', flash: 'Flashbang', smoke: 'Smoke Grenade' };
         document.getElementById('weaponName').textContent = names[activeGrenadeType];
         document.getElementById('ammoDisplay').textContent = `${player.grenades[activeGrenadeType]} quả`;
       } else if (activeSlot === 3) {
-        document.getElementById('weaponName').textContent = 'Dao Găm';
+        const sk = skinLoadout.knife || 'fade';
+        document.getElementById('weaponName').textContent = `Karambit | ${sk.toUpperCase()}`;
         document.getElementById('ammoDisplay').textContent = '∞';
       } else {
         const st = WEAPON_STATS[wId];
+        const sk = skinLoadout[wId] ? ` | ${skinLoadout[wId].replace('_',' ').toUpperCase()}` : '';
         const am = player.ammoState[wId] || { ammo: 0, reserve: 0 };
-        document.getElementById('weaponName').textContent = st.name;
-        document.getElementById('ammoDisplay').textContent = isReloading ? 'Đang nạp...' : `${am.ammo} / ${am.reserve}`;
+        document.getElementById('weaponName').textContent = st.name + sk;
+        document.getElementById('ammoDisplay').textContent = isReloading ? 'NẠP ĐẠN...' : `${am.ammo} / ${am.reserve}`;
       }
     }
 
-    // =================== BẮN SÚNG, DAO & NÉM BOM ===================
+    // =================== BẮN SÚNG & ĐƯỜNG ĐẠN ===================
     const raycaster = new THREE.Raycaster();
-
     function drawTracer(start, end) {
       const geo = new THREE.BufferGeometry().setFromPoints([start, end]);
       const mat = new THREE.LineBasicMaterial({ color: 0xffe066 });
-      const line = new THREE.Line(geo, mat);
-      scene.add(line);
+      const line = new THREE.Line(geo, mat); scene.add(line);
       setTimeout(() => { scene.remove(line); geo.dispose(); mat.dispose(); }, 75);
     }
 
     function tryPrimaryAction(isRightClick = false) {
       if (!gameStarted || !isLocked || !player.alive || isReloading || isShopOpen) return;
+      inspectTime = 0; // Hủy animation soi súng khi bắn
       const now = performance.now();
 
-      // Ném lựu đạn
       if (activeSlot === 4) {
         if (player.grenades[activeGrenadeType] <= 0) { switchSlot(player.primary ? 1 : 2); return; }
         const dir = new THREE.Vector3(0, 0, -1).applyEuler(camera.rotation).normalize();
         const origin = camera.position.clone().add(dir.clone().multiplyScalar(0.6));
-        const vel = dir.multiplyScalar(isRightClick ? 12 : 22);
-        vel.y += 4.5;
-        socket.emit('throwGrenade', {
-          granType: activeGrenadeType,
-          origin: { x: origin.x, y: origin.y, z: origin.z },
-          velocity: { x: vel.x, y: vel.y, z: vel.z }
-        });
+        const vel = dir.multiplyScalar(isRightClick ? 12 : 22); vel.y += 4.5;
+        socket.emit('throwGrenade', { granType: activeGrenadeType, origin: { x: origin.x, y: origin.y, z: origin.z }, velocity: { x: vel.x, y: vel.y, z: vel.z } });
         playGunSound('knife');
         setTimeout(() => {
           if (player.grenades[activeGrenadeType] <= 0) switchSlot(player.primary ? 1 : 2);
@@ -1168,109 +1448,77 @@
       const st = WEAPON_STATS[wId];
       if (now - lastShotTime < st.fireRate) return;
 
-      // Chém dao cận chiến
       if (wId === 'knife') {
-        lastShotTime = now;
-        gunRecoil = -0.25; // Đẩy dao tới trước
-        playGunSound('knife');
+        lastShotTime = now; gunRecoil = -0.25; playGunSound('knife');
         raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
-        raycaster.far = 2.8;
+        raycaster.far = 2.9;
         const targets = [...mapMeshes];
-        for (const id in remoteMeshes) {
-          const rp = roomPlayers[id];
-          if (rp && rp.alive && rp.team !== myTeam) targets.push(...remoteMeshes[id].hitMeshes);
-        }
+        for (const id in remoteMeshes) if (roomPlayers[id] && roomPlayers[id].alive && roomPlayers[id].team !== myTeam) targets.push(...remoteMeshes[id].hitMeshes);
         const hits = raycaster.intersectObjects(targets, false);
         raycaster.far = Infinity;
         if (hits.length > 0 && hits[0].object.userData.playerId) {
+          spawnImpact(hits[0].point, null, true);
           socket.emit('shoot', {
-            origin: camera.position, tracers: [], weapon: 'knife',
-            isHeavyKnife: isRightClick,
+            origin: camera.position, tracers: [], weapon: 'knife', isHeavyKnife: isRightClick,
             hits: [{ hitId: hits[0].object.userData.playerId, isHeadshot: hits[0].object.userData.part === 'head' }]
           });
         }
         return;
       }
 
-      // Bắn súng
       const am = player.ammoState[wId];
       if (!am || am.ammo <= 0) { reloadWeapon(); return; }
 
-      lastShotTime = now;
-      am.ammo -= 1;
-      updateHUD();
-      playGunSound(wId);
-
-      gunRecoil = 0.13;
+      lastShotTime = now; am.ammo -= 1; updateHUD(); playGunSound(wId);
+      gunRecoil = 0.14;
       player.pitch = Math.min(Math.PI / 2 - 0.05, player.pitch + st.recoil);
-      if (wId !== 'rifle_m4') {
-        muzzleFlash.visible = true;
-        setTimeout(() => muzzleFlash.visible = false, 45);
+      if (wId !== 'rifle_m4' && wId !== 'pistol_usp') {
+        muzzleFlash.visible = true; setTimeout(() => muzzleFlash.visible = false, 45);
       }
 
       const targets = [...mapMeshes];
-      for (const id in remoteMeshes) {
-        const rp = roomPlayers[id];
-        if (rp && rp.alive && rp.team !== myTeam) targets.push(...remoteMeshes[id].hitMeshes);
-      }
+      for (const id in remoteMeshes) if (roomPlayers[id] && roomPlayers[id].alive && roomPlayers[id].team !== myTeam) targets.push(...remoteMeshes[id].hitMeshes);
 
       const pellets = st.pellets || 1;
-      const origin = camera.position.clone().add(new THREE.Vector3(0, -0.1, 0));
-      const tracers = [];
-      const hitResults = [];
+      const origin = camera.position.clone().add(new THREE.Vector3(0, -0.08, 0));
+      const tracers = [], hitResults = [];
 
       for (let i = 0; i < pellets; i++) {
-        const spread = pellets > 1 ? 0.065 : (wId === 'sniper_awp' && zoomLevel === 0 ? 0.05 : 0.004);
-        const sx = (Math.random() - 0.5) * spread;
-        const sy = (Math.random() - 0.5) * spread;
-        raycaster.setFromCamera(new THREE.Vector2(sx, sy), camera);
+        const spread = pellets > 1 ? 0.065 : (wId === 'sniper_awp' && zoomLevel === 0 ? 0.05 : 0.003);
+        raycaster.setFromCamera(new THREE.Vector2((Math.random() - 0.5) * spread, (Math.random() - 0.5) * spread), camera);
         const hits = raycaster.intersectObjects(targets, false);
 
         let endPt = origin.clone().add(raycaster.ray.direction.clone().multiplyScalar(85));
         if (hits.length > 0) {
           endPt = hits[0].point;
           if (hits[0].object.userData.playerId) {
-            hitResults.push({
-              hitId: hits[0].object.userData.playerId,
-              isHeadshot: hits[0].object.userData.part === 'head'
-            });
+            spawnImpact(endPt, null, true);
+            hitResults.push({ hitId: hits[0].object.userData.playerId, isHeadshot: hits[0].object.userData.part === 'head' });
+          } else {
+            spawnImpact(endPt, hits[0].face ? hits[0].face.normal : null, false);
           }
         }
         drawTracer(origin, endPt);
         tracers.push({ x: endPt.x, y: endPt.y, z: endPt.z });
       }
 
-      socket.emit('shoot', {
-        origin: { x: origin.x, y: origin.y, z: origin.z },
-        tracers,
-        hits: hitResults,
-        weapon: wId
-      });
-
+      socket.emit('shoot', { origin: { x: origin.x, y: origin.y, z: origin.z }, tracers, hits: hitResults, weapon: wId });
       if (wId === 'sniper_awp' && zoomLevel > 0) setSniperZoom(0);
     }
 
     function reloadWeapon() {
-      const wId = getActiveWeaponId();
-      const st = WEAPON_STATS[wId];
-      const am = player.ammoState[wId];
+      const wId = getActiveWeaponId(); const st = WEAPON_STATS[wId]; const am = player.ammoState[wId];
       if (!st || !am || isReloading || am.ammo === st.max || am.reserve <= 0) return;
-      isReloading = true;
-      setSniperZoom(0);
-      updateHUD();
+      isReloading = true; inspectTime = 0; setSniperZoom(0); updateHUD();
       setTimeout(() => {
         const take = Math.min(st.max - am.ammo, am.reserve);
-        am.ammo += take; am.reserve -= take;
-        isReloading = false;
-        updateHUD();
+        am.ammo += take; am.reserve -= take; isReloading = false; updateHUD();
       }, 1350);
     }
 
     // =================== SỰ KIỆN CHUỘT & PHÍM ===================
     const clickPrompt = document.getElementById('clickToLock');
-    clickPrompt.addEventListener('click', () => {
-      if (!isShopOpen) renderer.domElement.requestPointerLock();
-    });
+    clickPrompt.addEventListener('click', () => { if (!isShopOpen) renderer.domElement.requestPointerLock(); });
 
     document.addEventListener('pointerlockchange', () => {
       isLocked = (document.pointerLockElement === renderer.domElement);
@@ -1281,18 +1529,18 @@
 
     document.addEventListener('mousemove', (e) => {
       if (!isLocked || !player.alive || isShopOpen) return;
-      const sens = 0.0022 * (camera.fov / 75);
+      const sens = 0.0021 * (camera.fov / 75);
       player.yaw -= e.movementX * sens;
       player.pitch -= e.movementY * sens;
       player.pitch = Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.05, player.pitch));
+      swayX = Math.max(-0.04, Math.min(0.04, swayX - e.movementX * 0.00018));
+      swayY = Math.max(-0.04, Math.min(0.04, swayY + e.movementY * 0.00018));
     });
 
     document.addEventListener('mousedown', (e) => {
       if (!isLocked || isShopOpen) return;
-      if (e.button === 0) {
-        isMouseDown = true;
-        tryPrimaryAction(false);
-      } else if (e.button === 2) {
+      if (e.button === 0) { isMouseDown = true; tryPrimaryAction(false); }
+      else if (e.button === 2) {
         const wId = getActiveWeaponId();
         if (wId === 'sniper_awp') setSniperZoom((zoomLevel + 1) % 3);
         else if (wId === 'knife' || activeSlot === 4) tryPrimaryAction(true);
@@ -1304,18 +1552,15 @@
       keys[e.code] = true;
       if (!gameStarted) return;
       if (e.code === 'KeyB') { e.preventDefault(); toggleBuyMenu(); return; }
-      if (isShopOpen) {
-        if (e.code === 'Escape') toggleBuyMenu(false);
-        return;
-      }
+      if (isShopOpen) { if (e.code === 'Escape') toggleBuyMenu(false); return; }
       if (e.code === 'KeyR') reloadWeapon();
+      if (e.code === 'KeyF' && !isReloading && zoomLevel === 0) inspectTime = 2.6;
       if (e.code === 'Digit1') switchSlot(1);
       if (e.code === 'Digit2') switchSlot(2);
       if (e.code === 'Digit3') switchSlot(3);
       if (e.code === 'Digit4') switchSlot(4);
       if (e.code === 'Tab') {
-        e.preventDefault();
-        renderScoreboard();
+        e.preventDefault(); renderScoreboard();
         document.getElementById('scoreboardOverlay').style.display = 'block';
       }
     });
@@ -1326,38 +1571,32 @@
 
     function renderScoreboard() {
       const ct = [], t = [];
-      for (const id in roomPlayers) {
-        if (roomPlayers[id].team === 'CT') ct.push(roomPlayers[id]);
-        else t.push(roomPlayers[id]);
-      }
+      for (const id in roomPlayers) { (roomPlayers[id].team === 'CT' ? ct : t).push(roomPlayers[id]); }
       ct.sort((a, b) => b.kills - a.kills); t.sort((a, b) => b.kills - a.kills);
       document.getElementById('sbListCT').innerHTML = ct.map(p => `<div class="sb-row"><span>${p.name}</span><span>${p.kills} K / ${p.deaths} D</span></div>`).join('') || '<div class="sb-row">Trống</div>';
       document.getElementById('sbListT').innerHTML = t.map(p => `<div class="sb-row"><span>${p.name}</span><span>${p.kills} K / ${p.deaths} D</span></div>`).join('') || '<div class="sb-row">Trống</div>';
     }
 
     function drawRadar() {
-      const canvas = document.getElementById('radarCanvas');
-      const ctx = canvas.getContext('2d');
+      const ctx = document.getElementById('radarCanvas').getContext('2d');
       ctx.drawImage(radarBg, 0, 0);
-
       for (const id in roomPlayers) {
         const p = roomPlayers[id];
         if (!p.alive || (id !== selfId && p.team !== myTeam)) continue;
-        const rx = ((p.x + 56) / 112) * 148;
-        const rz = ((p.z + 61) / 122) * 160;
-        ctx.fillStyle = id === selfId ? '#00ff66' : '#5dade2';
-        ctx.beginPath(); ctx.arc(rx, rz, id === selfId ? 4 : 3, 0, Math.PI * 2); ctx.fill();
+        const rx = ((p.x + 56) / 112) * 154, rz = ((p.z + 61) / 122) * 168;
         if (id === selfId) {
-          ctx.strokeStyle = '#00ff66'; ctx.lineWidth = 2;
+          ctx.fillStyle = 'rgba(0, 255, 136, 0.22)';
           ctx.beginPath(); ctx.moveTo(rx, rz);
-          ctx.lineTo(rx - Math.sin(player.yaw) * 10, rz - Math.cos(player.yaw) * 10);
-          ctx.stroke();
+          ctx.arc(rx, rz, 24, -player.yaw - Math.PI / 2 - 0.5, -player.yaw - Math.PI / 2 + 0.5);
+          ctx.closePath(); ctx.fill();
         }
+        ctx.fillStyle = id === selfId ? '#00ff88' : '#5dade2';
+        ctx.beginPath(); ctx.arc(rx, rz, id === selfId ? 4 : 3, 0, Math.PI * 2); ctx.fill();
       }
     }
 
     // =================== VÒNG LẶP 60FPS ===================
-    let prevTime = performance.now(), lastNetSend = 0;
+    let prevTime = performance.now(), lastNetSend = 0, lobbyAngle = 0;
 
     function animate() {
       requestAnimationFrame(animate);
@@ -1365,18 +1604,27 @@
       const dt = Math.min(0.05, (now - prevTime) / 1000);
       prevTime = now;
 
-      if (gameStarted && player.alive && !isShopOpen) {
-        const wId = getActiveWeaponId();
-        const st = WEAPON_STATS[wId];
+      if (!gameStarted) {
+        // Camera bay lượn 3D quanh map Italy tại Sảnh chờ CS:GO
+        lobbyAngle += dt * 0.14;
+        camera.position.set(Math.sin(lobbyAngle) * 34, 15, -14 + Math.cos(lobbyAngle) * 34);
+        camera.lookAt(0, 3, -10);
+        renderer.render(scene, camera);
+        return;
+      }
+
+      if (player.alive && !isShopOpen) {
+        const wId = getActiveWeaponId(); const st = WEAPON_STATS[wId];
         if (isMouseDown && st && st.auto) tryPrimaryAction(false);
 
         let moveF = (keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0);
         let moveR = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0);
         const speed = (st && st.speed) ? st.speed : 10.5;
+        let isMoving = false;
 
         if (moveF !== 0 || moveR !== 0) {
-          const len = Math.hypot(moveF, moveR);
-          moveF /= len; moveR /= len;
+          isMoving = true;
+          const len = Math.hypot(moveF, moveR); moveF /= len; moveR /= len;
           const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
           const dx = (-sin * moveF + cos * moveR) * speed * dt;
           const dz = (-cos * moveF - sin * moveR) * speed * dt;
@@ -1386,16 +1634,31 @@
 
         const groundY = getGroundHeight(player.x, player.y, player.z);
         if (keys['Space'] && player.y <= groundY + 0.05) player.vy = 9.2;
-        player.vy -= 24 * dt;
-        player.y += player.vy * dt;
+        player.vy -= 24 * dt; player.y += player.vy * dt;
         if (player.y <= groundY) { player.y = groundY; player.vy = 0; }
 
         camera.position.set(player.x, player.y + 1.6, player.z);
         camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
 
-        if (gunRecoil > 0) gunRecoil = Math.max(0, gunRecoil - dt * 0.8);
+        // Hiệu ứng rung bước chân, độ lắc chuột & Soi súng [F]
+        if (isMoving && player.y <= groundY + 0.1) bobPhase += dt * 11;
+        swayX *= 0.86; swayY *= 0.86;
+        if (gunRecoil > 0) gunRecoil = Math.max(0, gunRecoil - dt * 0.85);
         else if (gunRecoil < 0) gunRecoil = Math.min(0, gunRecoil + dt * 1.4);
-        gunGroup.position.z = -0.38 + gunRecoil;
+
+        const bobX = isMoving ? Math.sin(bobPhase) * 0.01 : 0;
+        const bobY = isMoving ? Math.abs(Math.cos(bobPhase)) * 0.012 : 0;
+        const reloadDip = isReloading ? -0.15 : 0;
+
+        if (inspectTime > 0) {
+          inspectTime = Math.max(0, inspectTime - dt);
+          const p = Math.sin((inspectTime / 2.6) * Math.PI);
+          gunGroup.position.set(0.22 - p * 0.14, -0.22 + p * 0.05, -0.38 - p * 0.04);
+          gunGroup.rotation.set(p * 0.25, p * 0.95, -p * 0.45);
+        } else {
+          gunGroup.position.set(0.22 + swayX + bobX, -0.22 + swayY - bobY + reloadDip, -0.38 + gunRecoil);
+          gunGroup.rotation.set(gunRecoil * 0.6, 0, 0);
+        }
 
         if (now - lastNetSend > 50) {
           lastNetSend = now;
@@ -1404,25 +1667,15 @@
         drawRadar();
       }
 
-      // Cập nhật vật lý Lựu đạn
       for (let i = activeGrenades.length - 1; i >= 0; i--) {
         const g = activeGrenades[i];
         g.vel.y -= 22 * dt;
-        const nx = g.pos.x + g.vel.x * dt;
-        const ny = g.pos.y + g.vel.y * dt;
-        const nz = g.pos.z + g.vel.z * dt;
-
+        const nx = g.pos.x + g.vel.x * dt, ny = g.pos.y + g.vel.y * dt, nz = g.pos.z + g.vel.z * dt;
         const floorY = getGroundHeight(nx, g.pos.y, nz) + 0.14;
-        if (ny <= floorY) {
-          g.pos.y = floorY;
-          g.vel.y = Math.abs(g.vel.y) * 0.45;
-          g.vel.x *= 0.72; g.vel.z *= 0.72;
-        } else {
-          g.pos.y = ny;
-        }
+        if (ny <= floorY) { g.pos.y = floorY; g.vel.y = Math.abs(g.vel.y) * 0.45; g.vel.x *= 0.72; g.vel.z *= 0.72; }
+        else g.pos.y = ny;
         if (collidesWall(nx, g.pos.y, g.pos.z)) g.vel.x *= -0.5; else g.pos.x = nx;
         if (collidesWall(g.pos.x, g.pos.y, nz)) g.vel.z *= -0.5; else g.pos.z = nz;
-
         g.mesh.position.copy(g.pos);
         g.life -= dt;
         if (g.life <= 0) {
