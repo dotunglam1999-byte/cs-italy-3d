@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>CS: Italy 3D Online (4vs4)</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
+    body { overflow: hidden; font-family: 'Segoe UI', Tahoma, sans-serif; background: #111; color: #fff; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+
+    /* Màn hình Lobby chọn đội 4v4 */
+    #lobby {
+      position: fixed; inset: 0; z-index: 50;
+      background: radial-gradient(circle at center, rgba(45, 32, 20, 0.92), rgba(15, 12, 10, 0.98));
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lobby-card {
+      background: rgba(30, 30, 35, 0.95);
+      border: 1px solid #555;
+      border-radius: 12px;
+      padding: 28px;
+      width: 420px;
+      max-width: 92vw;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    }
+    .lobby-card h1 { text-align: center; color: #f5b041; margin-bottom: 6px; font-size: 26px; letter-spacing: 1px; }
+    .lobby-sub { text-align: center; color: #aaa; font-size: 13px; margin-bottom: 20px; }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; color: #ccc; margin-bottom: 5px; font-weight: 600; }
+    .field input {
+      width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid #555;
+      background: #1b1b20; color: #fff; font-size: 15px; outline: none;
+    }
+    .field input:focus { border-color: #f5b041; }
+
+    .team-btns { display: flex; gap: 10px; margin: 16px 0; }
+    .btn-team {
+      flex: 1; padding: 14px 10px; border: 2px solid transparent; border-radius: 8px;
+      cursor: pointer; font-weight: 700; font-size: 15px; color: #fff; text-align: center;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn-team:hover { transform: translateY(-2px); }
+    .btn-ct { background: linear-gradient(135deg, #1a5276, #2980b9); border-color: #5dade2; }
+    .btn-t { background: linear-gradient(135deg, #922b21, #d35400); border-color: #f5b041; }
+    .btn-team small { display: block; font-size: 12px; font-weight: 400; margin-top: 4px; opacity: 0.9; }
+
+    .controls-guide {
+      background: rgba(255,255,255,0.06); padding: 10px 12px; border-radius: 8px;
+      font-size: 12px; color: #bbb; line-height: 1.6; margin-top: 10px;
+    }
+
+    /* HUD trong game */
+    #hud { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+
+    /* Tâm ngắm CS */
+    #crosshair {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 24px; height: 24px;
+    }
+    .ch-line { position: absolute; background: #00ff66; box-shadow: 0 0 2px #000; }
+    .ch-top { width: 2px; height: 7px; left: 11px; top: 0; }
+    .ch-bot { width: 2px; height: 7px; left: 11px; bottom: 0; }
+    .ch-left { height: 2px; width: 7px; top: 11px; left: 0; }
+    .ch-right { height: 2px; width: 7px; top: 11px; right: 0; }
+    .hitmarker .ch-line { background: #ff2222 !important; }
+
+    /* Bảng điểm trên cùng */
+    #topScore {
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(0, 0, 0, 0.65); padding: 6px 16px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.15); font-weight: 700;
+    }
+    .sc-ct { color: #5dade2; font-size: 20px; }
+    .sc-t { color: #f5b041; font-size: 20px; }
+    .sc-time { color: #fff; font-size: 16px; padding: 0 10px; border-left: 1px solid #555; border-right: 1px solid #555; }
+
+    /* Kill Feed */
+    #killFeed {
+      position: fixed; top: 14px; right: 14px;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 5px;
+    }
+    .kf-item {
+      background: rgba(0,0,0,0.68); padding: 5px 10px; border-radius: 4px;
+      font-size: 13px; border-right: 3px solid #f5b041;
+    }
+
+    /* HP & Đạn */
+    #bottomLeft {
+      position: fixed; bottom: 18px; left: 22px;
+      background: rgba(0,0,0,0.6); padding: 10px 18px; border-radius: 8px;
+      font-size: 26px; font-weight: 800; color: #2ecc71;
+    }
+    #bottomRight {
+      position: fixed; bottom: 18px; right: 22px;
+      background: rgba(0,0,0,0.6); padding: 10px 18px; border-radius: 8px;
+      text-align: right;
+    }
+    #weaponName { font-size: 13px; color: #f5b041; font-weight: 700; }
+    #ammoDisplay { font-size: 26px; font-weight: 800; }
+
+    /* Hiệu ứng trúng đạn & chết */
+    #damageFlash {
+      display: none; position: fixed; inset: 0;
+      background: radial-gradient(circle, transparent 40%, rgba(220, 20, 20, 0.55));
+    }
+    #respawnBanner {
+      display: none; position: fixed; top: 38%; left: 50%; transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.8); padding: 16px 28px; border-radius: 10px;
+      font-size: 20px; font-weight: 700; color: #ff5252; text-align: center;
+    }
+    #clickToLock {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      align-items: center; justify-content: center; font-size: 22px; font-weight: 700;
+      pointer-events: auto; cursor: pointer; z-index: 20;
+    }
+
+    /* Bảng TAB 4vs4 */
+    #scoreboardOverlay {
+      display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 560px; max-width: 92vw; background: rgba(15, 18, 25, 0.92);
+      border: 1px solid #555; border-radius: 10px; padding: 18px; z-index: 30;
+    }
+    #scoreboardOverlay h3 { text-align: center; margin-bottom: 12px; color: #f5b041; }
+    .sb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .sb-col h4 { padding: 6px; border-radius: 4px; margin-bottom: 6px; font-size: 14px; }
+    .sb-row {
+      display: flex; justify-content: space-between; padding: 5px 8px;
+      font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    #matchBanner {
+      display: none; position: fixed; top: 28%; left: 50%; transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.88); border: 2px solid #f5b041; padding: 24px 36px;
+      border-radius: 12px; text-align: center; z-index: 40;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MÀN HÌNH CHỌN ĐỘI 4VS4 -->
+  <div id="lobby">
+    <div class="lobby-card">
+      <h1>CS: ITALY 3D (4v4)</h1>
+      <p class="lobby-sub">Bắn súng 3D Online - Bản đồ phong cách cs_italy</p>
+
+      <div class="field">
+        <label>Tên nhân vật</label>
+        <input type="text" id="nameInput" placeholder="Nhập tên của bạn..." maxlength="15" value="KỳThủ">
+      </div>
+      <div class="field">
+        <label>Mã phòng</label>
+        <input type="text" id="roomInput" value="ITALY-1" maxlength="12" style="text-transform:uppercase;">
+      </div>
+
+      <div class="team-btns">
+        <button class="btn-team btn-ct" onclick="joinTeam('CT')">
+          Đội CT (Xanh)
+          <small id="ctCount">0 / 4 người</small>
+        </button>
+        <button class="btn-team btn-t" onclick="joinTeam('T')">
+          Đội T (Đỏ Vàng)
+          <small id="tCount">0 / 4 người</small>
+        </button>
+      </div>
+
+      <div id="joinError" style="color:#ff5252; font-size:13px; text-align:center;"></div>
+
+      <div class="controls-guide">
+        <b>Điều khiển:</b><br>
+        • <b>W A S D</b>: Di chuyển &nbsp;|&nbsp; <b>Space</b>: Nhảy<br>
+        • <b>Chuột trái</b>: Bắn &nbsp;|&nbsp; <b>R</b>: Nạp đạn<br>
+        • <b>Phím 1 / 2</b>: Đổi Súng trường (AK/M4) & Súng lục<br>
+        • <b>Giữ TAB</b>: Xem bảng tỷ số 4vs4 &nbsp;|&nbsp; <b>ESC</b>: Mở chuột
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD TRONG TRẬN -->
+  <div id="hud">
+    <div id="topScore">
+      <span class="sc-ct">CT: <span id="scoreCT">0</span></span>
+      <span class="sc-time" id="matchTimer">10:00</span>
+      <span class="sc-t">T: <span id="scoreT">0</span></span>
+    </div>
+
+    <div id="killFeed"></div>
+
+    <div id="crosshair">
+      <div class="ch-line ch-top"></div>
+      <div class="ch-line ch-bot"></div>
+      <div class="ch-line ch-left"></div>
+      <div class="ch-line ch-right"></div>
+    </div>
+
+    <div id="bottomLeft"><span id="hpVal">100</span> HP</div>
+    <div id="bottomRight">
+      <div id="weaponName">AK-47 / M4A1</div>
+      <div id="ammoDisplay">30 / 90</div>
+    </div>
+
+    <div id="damageFlash"></div>
+    <div id="respawnBanner">BẠN ĐÃ BỊ HẠ!<br><small>Đang hồi sinh sau 3 giây...</small></div>
+  </div>
+
+  <div id="clickToLock">👆 Click vào màn hình để khóa chuột & bắn!</div>
+
+  <!-- BẢNG TỶ SỐ CHI TIẾT (GIỮ TAB) -->
+  <div id="scoreboardOverlay">
+    <h3>BẢNG ĐIỂM ĐẤU ĐỘI 4VS4 (MỤC TIÊU: 40 MẠNG)</h3>
+    <div class="sb-grid">
+      <div class="sb-col">
+        <h4 style="background:#1a5276;">ĐỘI CT (XANH)</h4>
+        <div id="sbListCT"></div>
+      </div>
+      <div class="sb-col">
+        <h4 style="background:#922b21;">ĐỘI T (ĐỎ)</h4>
+        <div id="sbListT"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="matchBanner">
+    <h2 id="matchWinTitle" style="color:#f5b041; font-size:28px;"></h2>
+    <p id="matchWinScore" style="margin-top:8px; font-size:16px;"></p>
+    <p style="margin-top:8px; color:#aaa; font-size:13px;">Ván mới sẽ tự động bắt đầu sau 8 giây...</p>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="/map.js"></script>
+
+  <script>
+    const socket = io();
+    let selfId = null;
+    let myTeam = 'CT';
+    let gameStarted = false;
+    let isLocked = false;
+    let roomPlayers = {};
+
+    // Kiểm tra số người trong phòng liên tục ở Lobby
+    const roomInput = document.getElementById('roomInput');
+    function pollRoomCounts() {
+      if (!gameStarted) socket.emit('getRoomCounts', roomInput.value);
+    }
+    setInterval(pollRoomCounts, 1500);
+    pollRoomCounts();
+
+    socket.on('roomCounts', ({ CT, T }) => {
+      document.getElementById('ctCount').textContent = `${CT} / 4 người`;
+      document.getElementById('tCount').textContent = `${T} / 4 người`;
+    });
+
+    socket.on('joinError', (msg) => {
+      document.getElementById('joinError').textContent = msg;
+    });
+
+    function joinTeam(team) {
+      const name = document.getElementById('nameInput').value.trim() || 'KỳThủ';
+      const roomId = roomInput.value.trim() || 'ITALY-1';
+      socket.emit('joinGame', { roomId, name, team });
+    }
+
+    // =================== ÂM THANH (WEB AUDIO API) ===================
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playGunSound(isPistol) {
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(isPistol ? 260 : 160, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(35, audioCtx.currentTime + 0.11);
+        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.11);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.11);
+      } catch (e) {}
+    }
+
+    function playHeadshotSound() {
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1400, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.15);
+      } catch (e) {}
+    }
+
+    // =================== KHỞI TẠO THREE.JS & BẢN ĐỒ ITALY ===================
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.Fog(0xd8c8b0, 45, 130);
+
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.rotation.order = 'YXZ';
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    // Ánh sáng nắng chiều Địa Trung Hải
+    const hemiLight = new THREE.HemisphereLight(0xfff5e0, 0x705840, 0.75);
+    scene.add(hemiLight);
+    const dirLight = new THREE.DirectionalLight(0xfff0d0, 0.9);
+    dirLight.position.set(40, 65, 35);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
+
+    // Tạo texture thủ công cho đá lát & tường Ý
+    function makePatternTexture(baseHex, lineHex, step) {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.strokeStyle = lineHex;
+      ctx.lineWidth = 2;
+      for (let y = 0; y < 128; y += step) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(128, y); ctx.stroke();
+        const off = (y / step) % 2 === 0 ? 0 : step / 2;
+        for (let x = off; x < 128; x += step) {
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + step); ctx.stroke();
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    const cobbleTex = makePatternTexture('#9d9386', '#7d7468', 32);
+    cobbleTex.repeat.set(22, 24);
+    const wallTex = makePatternTexture('#e6cfa3', '#d4b886', 64);
+    wallTex.repeat.set(4, 2);
+
+    const MATERIALS = {
+      cobble: new THREE.MeshLambertMaterial({ map: cobbleTex }),
+      stone_floor: new THREE.MeshLambertMaterial({ color: 0xbcb09e }),
+      stone_step: new THREE.MeshLambertMaterial({ color: 0xa89b88 }),
+      wall_cream: new THREE.MeshLambertMaterial({ map: wallTex }),
+      wall_ochre: new THREE.MeshLambertMaterial({ color: 0xd9a86c }),
+      terracotta: new THREE.MeshLambertMaterial({ color: 0xb85d3b }),
+      crate: new THREE.MeshLambertMaterial({ color: 0x8b5a2b }),
+      fruit_red: new THREE.MeshLambertMaterial({ color: 0xc0392b }),
+      fruit_green: new THREE.MeshLambertMaterial({ color: 0x27ae60 }),
+      water: new THREE.MeshLambertMaterial({ color: 0x3498db, transparent: true, opacity: 0.85 })
+    };
+
+    const mapMeshes = [];
+    ITALY_MAP.BOXES.forEach(b => {
+      const geo = new THREE.BoxGeometry(b.w, b.h, b.d);
+      const mat = MATERIALS[b.type] || MATERIALS.wall_cream;
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(b.x, b.y, b.z);
+      mesh.receiveShadow = true;
+      mesh.castShadow = (b.type !== 'cobble');
+      mesh.userData = { isMap: true };
+      scene.add(mesh);
+      mapMeshes.push(mesh);
+    });
+
+    // Mô hình Súng 3D gắn vào Camera
+    const gunGroup = new THREE.Group();
+    const gunBody = new THREE.Mesh(
+      new THREE.BoxGeometry(0.08, 0.1, 0.45),
+      new THREE.MeshLambertMaterial({ color: 0x222222 })
+    );
+    const gunWood = new THREE.Mesh(
+      new THREE.BoxGeometry(0.075, 0.08, 0.2),
+      new THREE.MeshLambertMaterial({ color: 0x7e4a21 })
+    );
+    gunWood.position.set(0, -0.02, 0.15);
+    const muzzleFlash = new THREE.Mesh(
+      new THREE.SphereGeometry(0.06, 6, 6),
+      new THREE.MeshBasicMaterial({ color: 0xffdd44 })
+    );
+    muzzleFlash.position.set(0, 0.02, -0.28);
+    muzzleFlash.visible = false;
+    gunGroup.add(gunBody, gunWood, muzzleFlash);
+    gunGroup.position.set(0.24, -0.22, -0.35);
+    camera.add(gunGroup);
+    scene.add(camera);
+
+    // =================== NGƯỜI CHƠI CỤC BỘ & VẬT LÝ ===================
+    const player = { x: 0, y: 0, z: 0, vy: 0, yaw: 0, pitch: 0, hp: 100, alive: true };
+    const keys = {};
+    let currentWeapon = 'rifle'; // 'rifle' | 'pistol'
+    const weapons = {
+      rifle: { name: 'AK-47 / M4A1', ammo: 30, max: 30, reserve: 90, fireRate: 110, auto: true },
+      pistol: { name: 'Desert Eagle', ammo: 7, max: 7, reserve: 35, fireRate: 240, auto: false }
+    };
+    let lastShotTime = 0;
+    let isMouseDown = false;
+    let isReloading = false;
+    let gunRecoil = 0;
+
+    // Hàm va chạm AABB mượt (hỗ trợ tự bước lên bậc thang <= 0.65)
+    function getGroundHeight(px, py, pz) {
+      let maxGround = 0;
+      const r = 0.45;
+      for (const b of ITALY_MAP.BOXES) {
+        const minX = b.x - b.w / 2, maxX = b.x + b.w / 2;
+        const minZ = b.z - b.d / 2, maxZ = b.z + b.d / 2;
+        const maxY = b.y + b.h / 2;
+        if (px + r > minX && px - r < maxX && pz + r > minZ && pz - r < maxZ) {
+          if (maxY <= py + 0.65 && maxY > maxGround) {
+            maxGround = maxY;
+          }
+        }
+      }
+      return maxGround;
+    }
+
+    function collidesWall(px, py, pz) {
+      const r = 0.45;
+      for (const b of ITALY_MAP.BOXES) {
+        const minX = b.x - b.w / 2, maxX = b.x + b.w / 2;
+        const minY = b.y - b.h / 2, maxY = b.y + b.h / 2;
+        const minZ = b.z - b.d / 2, maxZ = b.z + b.d / 2;
+        // Bỏ qua sàn/bậc thang bước lên được và cổng vòm trên đầu
+        if (maxY <= py + 0.65 || minY >= py + 1.75) continue;
+        if (px + r > minX && px - r < maxX && pz + r > minZ && pz - r < maxZ) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // =================== QUẢN LÝ MÔ HÌNH NGƯỜI CHƠI KHÁC ===================
+    const remoteMeshes = {}; // id -> { group, head, body, targetPos, targetYaw }
+
+    function createPlayerMesh(pData) {
+      const group = new THREE.Group();
+      const color = pData.team === 'CT' ? 0x2471a3 : 0xc0392b;
+      const bodyMat = new THREE.MeshLambertMaterial({ color });
+      const skinMat = new THREE.MeshLambertMaterial({ color: 0xf0c29e });
+
+      const legs = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.75, 0.4), new THREE.MeshLambertMaterial({ color: 0x2c3e50 }));
+      legs.position.y = 0.375;
+      legs.userData = { playerId: pData.id, part: 'body' };
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.75, 0.42), bodyMat);
+      body.position.y = 1.125;
+      body.userData = { playerId: pData.id, part: 'body' };
+
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), skinMat);
+      head.position.y = 1.71;
+      head.userData = { playerId: pData.id, part: 'head' };
+
+      // Tên nổi trên đầu đồng đội
+      const canvas = document.createElement('canvas');
+      canvas.width = 256; canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      ctx.font = 'bold 28px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = pData.team === 'CT' ? '#5dade2' : '#f5b041';
+      ctx.fillText(pData.name, 128, 40);
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas) }));
+      sprite.position.set(0, 2.3, 0);
+      sprite.scale.set(2.2, 0.55, 1);
+
+      group.add(legs, body, head, sprite);
+      group.position.set(pData.x, pData.y, pData.z);
+      scene.add(group);
+
+      remoteMeshes[pData.id] = {
+        group,
+        hitMeshes: [head, body, legs],
+        targetPos: new THREE.Vector3(pData.x, pData.y, pData.z),
+        targetYaw: pData.yaw || 0
+      };
+    }
+
+    function removePlayerMesh(id) {
+      if (remoteMeshes[id]) {
+        scene.remove(remoteMeshes[id].group);
+        delete remoteMeshes[id];
+      }
+    }
+
+    // =================== SỰ KIỆN SOCKET.IO ===================
+    socket.on('initGame', ({ selfId: sid, room }) => {
+      selfId = sid;
+      roomPlayers = room.players;
+      const me = roomPlayers[selfId];
+      myTeam = me.team;
+      player.x = me.x; player.y = me.y; player.z = me.z;
+      player.yaw = me.yaw; player.pitch = 0; player.hp = 100; player.alive = true;
+
+      for (const id in roomPlayers) {
+        if (id !== selfId) createPlayerMesh(roomPlayers[id]);
+      }
+
+      document.getElementById('scoreCT').textContent = room.scores.CT;
+      document.getElementById('scoreT').textContent = room.scores.T;
+      updateMatchTimer(room.timeLeft);
+      updateAmmoHUD();
+
+      document.getElementById('lobby').style.display = 'none';
+      document.getElementById('hud').style.display = 'block';
+      document.getElementById('clickToLock').style.display = 'flex';
+      gameStarted = true;
+    });
+
+    socket.on('playerJoined', (pData) => {
+      roomPlayers[pData.id] = pData;
+      if (pData.id !== selfId) createPlayerMesh(pData);
+    });
+
+    socket.on('playerLeft', (id) => {
+      delete roomPlayers[id];
+      removePlayerMesh(id);
+    });
+
+    socket.on('stateUpdate', (snapshot) => {
+      for (const id in snapshot) {
+        if (!roomPlayers[id]) continue;
+        Object.assign(roomPlayers[id], snapshot[id]);
+        if (id !== selfId && remoteMeshes[id]) {
+          const rm = remoteMeshes[id];
+          rm.targetPos.set(snapshot[id].x, snapshot[id].y, snapshot[id].z);
+          rm.targetYaw = snapshot[id].yaw;
+          rm.group.visible = snapshot[id].alive;
+        }
+      }
+    });
+
+    socket.on('bulletTracer', ({ origin, endPoint }) => {
+      drawTracer(new THREE.Vector3(origin.x, origin.y, origin.z), new THREE.Vector3(endPoint.x, endPoint.y, endPoint.z));
+    });
+
+    socket.on('hitConfirm', ({ isHeadshot }) => {
+      const ch = document.getElementById('crosshair');
+      ch.classList.add('hitmarker');
+      setTimeout(() => ch.classList.remove('hitmarker'), 120);
+      if (isHeadshot) playHeadshotSound();
+    });
+
+    socket.on('tookDamage', ({ hp }) => {
+      player.hp = hp;
+      document.getElementById('hpVal').textContent = hp;
+      const df = document.getElementById('damageFlash');
+      df.style.display = 'block';
+      setTimeout(() => df.style.display = 'none', 180);
+    });
+
+    socket.on('playerKilled', (data) => {
+      document.getElementById('scoreCT').textContent = data.scores.CT;
+      document.getElementById('scoreT').textContent = data.scores.T;
+
+      if (data.victimId === selfId) {
+        player.alive = false;
+        player.hp = 0;
+        document.getElementById('hpVal').textContent = 0;
+        document.getElementById('respawnBanner').style.display = 'block';
+      }
+
+      const kf = document.getElementById('killFeed');
+      const div = document.createElement('div');
+      div.className = 'kf-item';
+      const kColor = data.killerTeam === 'CT' ? '#5dade2' : '#f5b041';
+      const vColor = data.victimTeam === 'CT' ? '#5dade2' : '#f5b041';
+      div.innerHTML = `<b style="color:${kColor}">${data.killerName}</b> ${data.isHeadshot ? '🎯 HS' : '🔫'} <b style="color:${vColor}">${data.victimName}</b>`;
+      kf.prepend(div);
+      setTimeout(() => div.remove(), 5000);
+    });
+
+    socket.on('playerRespawned', (pData) => {
+      roomPlayers[pData.id] = pData;
+      if (pData.id === selfId) {
+        player.x = pData.x; player.y = pData.y; player.z = pData.z;
+        player.yaw = pData.yaw; player.pitch = 0;
+        player.hp = 100; player.alive = true;
+        weapons.rifle.ammo = 30; weapons.rifle.reserve = 90;
+        weapons.pistol.ammo = 7; weapons.pistol.reserve = 35;
+        document.getElementById('hpVal').textContent = 100;
+        document.getElementById('respawnBanner').style.display = 'none';
+        updateAmmoHUD();
+      } else if (remoteMeshes[pData.id]) {
+        remoteMeshes[pData.id].group.position.set(pData.x, pData.y, pData.z);
+        remoteMeshes[pData.id].targetPos.set(pData.x, pData.y, pData.z);
+        remoteMeshes[pData.id].group.visible = true;
+      }
+    });
+
+    socket.on('timeUpdate', updateMatchTimer);
+
+    socket.on('matchEnded', ({ winner, scores }) => {
+      const title = winner === 'DRAW' ? 'TRẬN ĐẤU HÒA!' : (winner === 'CT' ? 'ĐỘI CT (XANH) CHIẾN THẮNG!' : 'ĐỘI T (ĐỎ) CHIẾN THẮNG!');
+      document.getElementById('matchWinTitle').textContent = title;
+      document.getElementById('matchWinScore').textContent = `Tỷ số chung cuộc: CT (${scores.CT}) - (${scores.T}) T`;
+      document.getElementById('matchBanner').style.display = 'block';
+    });
+
+    socket.on('matchReset', ({ players, scores, timeLeft }) => {
+      document.getElementById('matchBanner').style.display = 'none';
+      document.getElementById('respawnBanner').style.display = 'none';
+      document.getElementById('scoreCT').textContent = scores.CT;
+      document.getElementById('scoreT').textContent = scores.T;
+      updateMatchTimer(timeLeft);
+
+      for (const id in players) {
+        roomPlayers[id] = players[id];
+        if (id === selfId) {
+          const p = players[id];
+          player.x = p.x; player.y = p.y; player.z = p.z; player.yaw = p.yaw;
+          player.hp = 100; player.alive = true;
+          document.getElementById('hpVal').textContent = 100;
+        } else if (remoteMeshes[id]) {
+          remoteMeshes[id].targetPos.set(players[id].x, players[id].y, players[id].z);
+          remoteMeshes[id].group.visible = true;
+        }
+      }
+    });
+
+    function updateMatchTimer(sec) {
+      const m = Math.floor(Math.max(0, sec) / 60);
+      const s = Math.max(0, sec) % 60;
+      document.getElementById('matchTimer').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // =================== BẮN SÚNG & ĐƯỜNG ĐẠN ===================
+    const raycaster = new THREE.Raycaster();
+
+    function drawTracer(start, end) {
+      const geo = new THREE.BufferGeometry().setFromPoints([start, end]);
+      const mat = new THREE.LineBasicMaterial({ color: 0xffe066 });
+      const line = new THREE.Line(geo, mat);
+      scene.add(line);
+      setTimeout(() => { scene.remove(line); geo.dispose(); mat.dispose(); }, 75);
+    }
+
+    function tryShoot() {
+      if (!gameStarted || !isLocked || !player.alive || isReloading) return;
+      const w = weapons[currentWeapon];
+      const now = performance.now();
+      if (now - lastShotTime < w.fireRate) return;
+      if (w.ammo <= 0) { reloadWeapon(); return; }
+
+      lastShotTime = now;
+      w.ammo -= 1;
+      updateAmmoHUD();
+      playGunSound(currentWeapon === 'pistol');
+
+      // Hiệu ứng giật nòng + tia lửa
+      gunRecoil = 0.12;
+      player.pitch = Math.min(Math.PI / 2 - 0.05, player.pitch + (currentWeapon === 'pistol' ? 0.025 : 0.015));
+      muzzleFlash.visible = true;
+      setTimeout(() => muzzleFlash.visible = false, 45);
+
+      // Raycast tìm mục tiêu gần nhất (tường hoặc kẻ địch)
+      raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+      const targets = [...mapMeshes];
+      for (const id in remoteMeshes) {
+        const rp = roomPlayers[id];
+        if (rp && rp.alive && rp.team !== myTeam) {
+          targets.push(...remoteMeshes[id].hitMeshes);
+        }
+      }
+
+      const hits = raycaster.intersectObjects(targets, false);
+      const origin = camera.position.clone().add(new THREE.Vector3(0, -0.1, 0));
+      let endPoint = origin.clone().add(raycaster.ray.direction.clone().multiplyScalar(80));
+      let hitId = null;
+      let isHeadshot = false;
+
+      if (hits.length > 0) {
+        endPoint = hits[0].point;
+        if (hits[0].object.userData.playerId) {
+          hitId = hits[0].object.userData.playerId;
+          isHeadshot = (hits[0].object.userData.part === 'head');
+        }
+      }
+
+      drawTracer(origin, endPoint);
+      socket.emit('shoot', {
+        origin: { x: origin.x, y: origin.y, z: origin.z },
+        endPoint: { x: endPoint.x, y: endPoint.y, z: endPoint.z },
+        hitId,
+        isHeadshot,
+        weapon: currentWeapon
+      });
+    }
+
+    function reloadWeapon() {
+      const w = weapons[currentWeapon];
+      if (isReloading || w.ammo === w.max || w.reserve <= 0) return;
+      isReloading = true;
+      document.getElementById('ammoDisplay').textContent = 'Đang nạp...';
+      setTimeout(() => {
+        const need = w.max - w.ammo;
+        const take = Math.min(need, w.reserve);
+        w.ammo += take;
+        w.reserve -= take;
+        isReloading = false;
+        updateAmmoHUD();
+      }, 1300);
+    }
+
+    function updateAmmoHUD() {
+      const w = weapons[currentWeapon];
+      document.getElementById('weaponName').textContent = w.name;
+      document.getElementById('ammoDisplay').textContent = `${w.ammo} / ${w.reserve}`;
+    }
+
+    // =================== KHÓA CHUỘT & PHÍM BẤM ===================
+    const clickPrompt = document.getElementById('clickToLock');
+    clickPrompt.addEventListener('click', () => renderer.domElement.requestPointerLock());
+
+    document.addEventListener('pointerlockchange', () => {
+      isLocked = (document.pointerLockElement === renderer.domElement);
+      clickPrompt.style.display = (gameStarted && !isLocked) ? 'flex' : 'none';
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!isLocked || !player.alive) return;
+      player.yaw -= e.movementX * 0.0022;
+      player.pitch -= e.movementY * 0.0022;
+      player.pitch = Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.05, player.pitch));
+    });
+
+    document.addEventListener('mousedown', (e) => {
+      if (e.button === 0 && isLocked) {
+        isMouseDown = true;
+        tryShoot();
+      }
+    });
+    document.addEventListener('mouseup', () => isMouseDown = false);
+
+    document.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (e.code === 'KeyR') reloadWeapon();
+      if (e.code === 'Digit1') { currentWeapon = 'rifle'; isReloading = false; updateAmmoHUD(); }
+      if (e.code === 'Digit2') { currentWeapon = 'pistol'; isReloading = false; updateAmmoHUD(); }
+      if (e.code === 'Tab' && gameStarted) {
+        e.preventDefault();
+        renderScoreboard();
+        document.getElementById('scoreboardOverlay').style.display = 'block';
+      }
+    });
+    document.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+      if (e.code === 'Tab') document.getElementById('scoreboardOverlay').style.display = 'none';
+    });
+
+    function renderScoreboard() {
+      const ct = [], t = [];
+      for (const id in roomPlayers) {
+        const p = roomPlayers[id];
+        if (p.team === 'CT') ct.push(p);
+        else t.push(p);
+      }
+      ct.sort((a, b) => b.kills - a.kills);
+      t.sort((a, b) => b.kills - a.kills);
+
+      document.getElementById('sbListCT').innerHTML = ct.map(p =>
+        `<div class="sb-row"><span>${p.name}</span><span>${p.kills} K / ${p.deaths} D</span></div>`
+      ).join('') || '<div class="sb-row">Trống</div>';
+
+      document.getElementById('sbListT').innerHTML = t.map(p =>
+        `<div class="sb-row"><span>${p.name}</span><span>${p.kills} K / ${p.deaths} D</span></div>`
+      ).join('') || '<div class="sb-row">Trống</div>';
+    }
+
+    // =================== VÒNG LẶP GAME 60FPS ===================
+    let prevTime = performance.now();
+    let lastNetSend = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - prevTime) / 1000);
+      prevTime = now;
+
+      if (gameStarted && player.alive) {
+        if (isMouseDown && weapons[currentWeapon].auto) tryShoot();
+
+        // Tính hướng di chuyển WASD theo góc nhìn yaw
+        let moveF = (keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0);
+        let moveR = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0);
+        const speed = 10.5;
+
+        if (moveF !== 0 || moveR !== 0) {
+          const len = Math.hypot(moveF, moveR);
+          moveF /= len; moveR /= len;
+          const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
+          const dx = (-sin * moveF + cos * moveR) * speed * dt;
+          const dz = (-cos * moveF - sin * moveR) * speed * dt;
+
+          if (!collidesWall(player.x + dx, player.y, player.z)) player.x += dx;
+          if (!collidesWall(player.x, player.y, player.z + dz)) player.z += dz;
+        }
+
+        // Trọng lực & nhảy + tự bước lên bậc thang
+        const groundY = getGroundHeight(player.x, player.y, player.z);
+        if (keys['Space'] && player.y <= groundY + 0.05) {
+          player.vy = 9.2;
+        }
+        player.vy -= 24 * dt;
+        player.y += player.vy * dt;
+        if (player.y <= groundY) {
+          player.y = groundY;
+          player.vy = 0;
+        }
+
+        camera.position.set(player.x, player.y + 1.6, player.z);
+        camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+
+        // Hồi giật nòng súng
+        gunRecoil = Math.max(0, gunRecoil - dt * 0.8);
+        gunGroup.position.z = -0.35 + gunRecoil;
+
+        // Gửi vị trí lên server mỗi 50ms
+        if (now - lastNetSend > 50) {
+          lastNetSend = now;
+          socket.emit('move', {
+            x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch
+          });
+        }
+      }
+
+      // Nội suy mượt cho người chơi khác
+      for (const id in remoteMeshes) {
+        const rm = remoteMeshes[id];
+        rm.group.position.lerp(rm.targetPos, 0.25);
+        rm.group.rotation.y = rm.targetYaw;
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
